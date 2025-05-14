@@ -8,3 +8,5 @@ from .channels_settings import *
 from .send_message_settings import *
 from .start_menu_handlers import *
 from .users_settings_handlers import *
+from .get_instagram_url_handlers import *
+from .get_media_handlers_for_find import *
