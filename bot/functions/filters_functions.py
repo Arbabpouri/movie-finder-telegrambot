@@ -63,22 +63,6 @@ async def filter_set_support_channel(event) -> bool:
         await user_is_admin(event.sender_id)
     )
     
-async def filter_set_referral_bonus(event) -> bool:
-    user_step = get_user_step(event.sender_id)
-    return bool(
-        user_step and
-        user_step.step == Parts.CHANGE_REFERRAL_BONUS and 
-        await user_is_admin(event.sender_id)
-    )
-    
-async def filter_set_entry_prize(event) -> bool:
-    user_step = get_user_step(event.sender_id)
-    return bool(
-        user_step and
-        user_step.step == Parts.CHANGE_ENTERY_PRIZE and 
-        await user_is_admin(event.sender_id)
-    )
-    
 async def filter_add_channel(event) -> bool:
     user_step = get_user_step(event.sender_id)
     return bool(
@@ -139,6 +123,12 @@ async def filter_user_info(event) -> bool:
         user_step and
         user_step.step == Parts.SHOW_USER_INFO and 
         await user_is_admin(event.sender_id)
+    )
+
+async def filter_get_media_for_find(event) -> bool:
+    return bool(
+        
+        await filter_user_move(event=event)
     )
 
 # async def filter_(event) -> bool:

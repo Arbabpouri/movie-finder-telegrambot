@@ -5,14 +5,12 @@ from telethon.custom import Message
 from functions.step_functions import Parts, set_step, delete_step
 from functions.filters_functions import (
     filter_admin_move,
-    filter_set_entry_prize,
     filter_set_help,
     filter_set_rule,
     filter_set_support_channel,
-    filter_set_referral_bonus,
 )
 from buttons.inline_buttons import InlineButtons, InlineButtonsData
-from settings.strings import SELECT, ENTER_NUMBER, ENTER_TEXT, ENTER_URL, UPDATED, ERROR
+from settings.strings import SELECT, ENTER_TEXT, ENTER_URL, UPDATED, ERROR
 from settings.client import client
 from settings.database import SessionLocal, ConfigsModel
 
@@ -33,32 +31,6 @@ async def config_settings_panel(event: CallbackQuery.Event) -> None:
         raise StopPropagation
 
 
-# CallbackQuery handler, set step for change entry prize
-@client.on(event=CallbackQuery(data=InlineButtonsData.CHANGE_ENTERY_PRIZE, func=filter_admin_move))
-async def change_entry_prize_set_step(event: CallbackQuery.Event) -> None:
-    
-    try:
-    
-        set_step(user_id=event.sender_id, step=Parts.CHANGE_ENTERY_PRIZE)
-        await event.edit(ENTER_NUMBER, buttons=InlineButtons.CANCEL_ADMIN)
-    
-    finally:
-        raise StopPropagation
-    
-
-# CallbackQuery handler, set step change referral bonus set step
-@client.on(event=CallbackQuery(data=InlineButtonsData.CHANGE_REFERRAL_BONUS, func=filter_admin_move))
-async def remove_config_set_step(event: CallbackQuery.Event) -> None:
-    
-    try:
-    
-        set_step(user_id=event.sender_id, step=Parts.CHANGE_REFERRAL_BONUS)
-        await event.edit(ENTER_NUMBER, buttons=InlineButtons.CANCEL_ADMIN)
-        
-    finally:
-        raise StopPropagation
-
-
 # CallbackQuery handler, set step for change rule set step
 @client.on(event=CallbackQuery(data=InlineButtonsData.CHANGE_RULES_TEXT, func=filter_admin_move))
 async def change_rule_set_step(event: CallbackQuery.Event) -> None:
@@ -74,7 +46,7 @@ async def change_rule_set_step(event: CallbackQuery.Event) -> None:
 
 # CallbackQuery handler, set step for change helps set step
 @client.on(event=CallbackQuery(data=InlineButtonsData.CHANGE_HELP_TEXT, func=filter_admin_move))
-async def change_rule_set_step(event: CallbackQuery.Event) -> None:
+async def change_help_set_step(event: CallbackQuery.Event) -> None:
     
     try:
     
@@ -87,7 +59,7 @@ async def change_rule_set_step(event: CallbackQuery.Event) -> None:
     
 # CallbackQuery handler, set step for change support channel set step
 @client.on(event=CallbackQuery(data=InlineButtonsData.CHANGE_SUPPORT_CHANNEL, func=filter_admin_move))
-async def change_rule_set_step(event: CallbackQuery.Event) -> None:
+async def change_support_channel_set_step(event: CallbackQuery.Event) -> None:
     
     try:
     
@@ -166,48 +138,4 @@ async def set_support_channel(event: Message) -> None:
         delete_step(user_id=event.sender_id)
         raise StopPropagation
     
-    
-# NewMessage handler, change referral bonus
-@client.on(event=NewMessage(pattern=r"^[0-9]*$", func=filter_set_referral_bonus))
-async def set_referral_bonus(event: Message) -> None:
-    
-    try:
-    
-        with SessionLocal() as session:
-            config = session.query(ConfigsModel).first()
-            config.referral_bonus = int(event.message.message)
-            session.commit()
-            
-        await event.reply(UPDATED, buttons=InlineButtons.CONFIGS_PANEL)
-        
-    except:
-        await event.reply(ERROR, buttons=InlineButtons.CONFIGS_PANEL)
-        
-    finally:
-        
-        delete_step(user_id=event.sender_id)
-        raise StopPropagation
-    
-    
-# NewMessage handler, change entry prize
-@client.on(event=NewMessage(pattern=r"^[0-9]*$", func=filter_set_entry_prize))
-async def set_entry_prize(event: Message) -> None:
-    
-    try:
-    
-        with SessionLocal() as session:
-            config = session.query(ConfigsModel).first()
-            config.entry_prize = int(event.message.message)
-            session.commit()
-            
-        await event.reply(UPDATED, buttons=InlineButtons.CONFIGS_PANEL)
-    
-    except:
-        await event.reply(ERROR, buttons=InlineButtons.CONFIGS_PANEL)
-        
-    finally:
-        
-        delete_step(user_id=event.sender_id)
-        raise StopPropagation
-
 # endregion
