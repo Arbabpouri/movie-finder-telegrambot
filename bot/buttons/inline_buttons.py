@@ -24,9 +24,7 @@ class InlineButtonsData:
     SHOW_USER_INFO = b"SHOW_USER_INFO"
     CHANGE_RULES_TEXT = b"CHANGE_RULES_TEXT"
     CHANGE_HELP_TEXT = b"CHANGE_HELP_TEXT"
-    CHANGE_ENTERY_PRIZE = b"CHANGE_ENTERY_PRIZE"
     CHANGE_SUPPORT_CHANNEL = b"CHANGE_SUPPORT_CHANNEL"
-    CHANGE_REFERRAL_BONUS = b"CHANGE_REFERRAL_BONUS"
     JOINED_IN_CHANNEL = b"JOINED_IN_CHANNEL_"
     BACK_TO_ADMIN = b"BACK_TO_ADMIN"
     BACK_TO_ADMIN_SETTING = b"BACK_TO_ADMIN_SETTING"
@@ -58,9 +56,7 @@ class InlineButtonString:
     SHOW_USER_INFO = "👀| مشخصات کاربر"
     CHANGE_RULES_TEXT = "⚙️| تغییر متن قوانین"
     CHANGE_HELP_TEXT = "⚙️| تغییر متن راهنما"
-    CHANGE_ENTERY_PRIZE = "⚙️| تغییر هدیه استارت"
     CHANGE_SUPPORT_CHANNEL = "⚙️| تغییر کانال اعتماد"
-    CHANGE_REFERRAL_BONUS = "⚙️| تغییر هزینه زیرمجموعه"
     JOINED_IN_CHANNEL = "تایید عضویت ✅"
     BACK = "📍 | بازگشت"
 
@@ -191,12 +187,6 @@ class InlineButtons:
         ),
         (
             Button.inline(text=InlineButtonString.CHANGE_HELP_TEXT, data=InlineButtonsData.CHANGE_HELP_TEXT),
-        ),
-        (
-            Button.inline(text=InlineButtonString.CHANGE_ENTERY_PRIZE, data=InlineButtonsData.CHANGE_ENTERY_PRIZE),
-        ),
-        (
-            Button.inline(text=InlineButtonString.CHANGE_REFERRAL_BONUS, data=InlineButtonsData.CHANGE_REFERRAL_BONUS),
         ),
         (
             Button.inline(text=InlineButtonString.CHANGE_SUPPORT_CHANNEL, data=InlineButtonsData.CHANGE_SUPPORT_CHANNEL),
