@@ -1,8 +1,7 @@
 # region imports
 
-from telethon.events import CallbackQuery, NewMessage, StopPropagation
+from telethon.events import CallbackQuery, StopPropagation
 from buttons.inline_buttons import InlineButtons, InlineButtonsData
-from buttons.text_buttons import TextButtons, TextButtonsString
 from settings.strings import BACKED
 from functions.filters_functions import filter_admin_move
 from settings.client import client
@@ -42,14 +41,5 @@ async def back_to_admin_setting(event: CallbackQuery.Event) -> None:
 # region NewMessage Handlers
 
 # NewMessage handler, back to start menu panel
-@client.on(event=NewMessage(pattern=TextButtonsString.BACK_TO_START))
-async def back_to_start_panel(event: CallbackQuery.Event) -> None:
-    
-    try:
-    
-        await event.reply(BACKED, buttons=TextButtons.START_MENU)
-    
-    finally:
-        raise StopPropagation
-    
+  
 # endregion

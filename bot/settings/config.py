@@ -14,3 +14,4 @@ TEXT_LONG = 3000
 DEFAULT_RULES_TEXT = "متن پیش فرض قوانین"
 DEFAULT_HELP_TEXT = "متن پیش فرض راهنما"
 MEDIA_CHANNEL = 123456789
+DEFAULT_FILE_SIZE = 12  # Mb

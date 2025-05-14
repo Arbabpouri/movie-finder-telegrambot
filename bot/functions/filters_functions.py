@@ -1,5 +1,6 @@
 # region imports
 
+from telethon.types import MessageMediaPhoto, MessageMediaDocument
 from models import UserModel
 from settings.database import SessionLocal
 from functions.step_functions import get_user_step, Parts
@@ -39,30 +40,6 @@ async def filter_del_admin(event) -> bool:
         await user_is_admin(event.sender_id)
     )
 
-async def filter_set_rule(event) -> bool:
-    user_step = get_user_step(event.sender_id)
-    return bool(
-        user_step and
-        user_step.step == Parts.CHANGE_RULES_TEXT and 
-        await user_is_admin(event.sender_id)
-    )
-
-async def filter_set_help(event) -> bool:
-    user_step = get_user_step(event.sender_id)
-    return bool(
-        user_step and
-        user_step.step == Parts.CHANGE_HELP_TEXT and 
-        await user_is_admin(event.sender_id)
-    )
-    
-async def filter_set_support_channel(event) -> bool:
-    user_step = get_user_step(event.sender_id)
-    return bool(
-        user_step and
-        user_step.step == Parts.CHANGE_SUPPORT_CHANNEL and 
-        await user_is_admin(event.sender_id)
-    )
-    
 async def filter_add_channel(event) -> bool:
     user_step = get_user_step(event.sender_id)
     return bool(
@@ -126,17 +103,13 @@ async def filter_user_info(event) -> bool:
     )
 
 async def filter_get_media_for_find(event) -> bool:
+    
+    if isinstance(event.media, MessageMediaDocument) and event.media.video and await filter_user_move(event=event):
+        return True
+    
     return bool(
-        
+        isinstance(event.media, (MessageMediaPhoto)) and
         await filter_user_move(event=event)
     )
-
-# async def filter_(event) -> bool:
-#     return bool(
-#         get_user_step(event.sender_id).step == Parts.DELETE_ADMIN and 
-#         await user_is_admin(event.sender_id)
-#     )
-
-
 
 # endregion

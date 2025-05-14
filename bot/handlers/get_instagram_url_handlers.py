@@ -6,11 +6,12 @@ from telethon.types import PeerChannel
 from buttons.text_buttons import TextButtons, TextButtonsString
 from functions.filters_functions import filter_user_move
 from settings.client import client
-from settings.strings import MEDIA_NOT_FOUND
+from settings.strings import MEDIA_NOT_FOUND, PLEASE_WAIT
 from settings.database import SessionLocal, MovieModel
 from settings.config import MEDIA_CHANNEL
 from apis.downloaders.instagram import instagram_client
 from apis.movie_finder.find_movie import find_movie
+import os
 
 # endregion
 
@@ -19,18 +20,20 @@ from apis.movie_finder.find_movie import find_movie
 
 
 # NewMessage handler, get instagram url
-@client.on(event=NewMessage(pattern=r"https?:\/\/(?:www\.)?instagram\.com\/(?:stories|s)\/([^\/?#&]+)|reel\/([^\/?#&]+)|p\/([^\/?#&]+).*", func=filter_user_move))
+@client.on(event=NewMessage(pattern=r"https?:\/\/(?:www\.)?instagram\.com\.*", func=filter_user_move))
 async def get_insta_url(event: Message) -> None:
     
     try:
         url = str(event.message.message)
+        
+        wait_msg = await event.reply(PLEASE_WAIT)
         
         with SessionLocal() as session:
             obj = session.query(MovieModel).filter_by(url=url).first()
             
             if obj:
                 
-                get_msg = client.get_messages(ids=obj.msg_id)
+                get_msg = await client.get_messages(ids=obj.msg_id)
                 if get_msg:
                     await client.send_message(event.chat_id, get_msg)
                     return
@@ -38,7 +41,7 @@ async def get_insta_url(event: Message) -> None:
                 session.delete(obj)
                 session.commit()
             
-            media = instagram_client(url)
+            media = await instagram_client(url)
             
             if not media.MEDIAS:
                 await event.reply(MEDIA_NOT_FOUND)
@@ -55,6 +58,9 @@ async def get_insta_url(event: Message) -> None:
             session.commit()
     
     finally:
+        await wait_msg.delete()
+        if os.path.exists(media.MEDIAS[0]):
+            os.remove(media.MEDIAS[0])
         raise StopPropagation
     
 

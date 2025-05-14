@@ -11,7 +11,6 @@ class InlineButtonsData:
     USER_SETTING_PANEL = b"USER_SETTING_PANEL"
     CHANNEL_PANEL = b"CHANNEL_PANEL"
     SEND_PANEL = b"SEND_PANEL"
-    CHANGE_CONFIGS = b"CHANGE_CONFIGS"
     ADD_ADMIN = b"ADD_ADMIN"
     DELETE_ADMIN = b"DELETE_ADMIN"
     SHOW_ADMINS = b"SHOW_ADMIN"
@@ -22,9 +21,6 @@ class InlineButtonsData:
     BAN_USER = b"BAN_USER"
     UNBAN_USER = b"UNBAN_USER"
     SHOW_USER_INFO = b"SHOW_USER_INFO"
-    CHANGE_RULES_TEXT = b"CHANGE_RULES_TEXT"
-    CHANGE_HELP_TEXT = b"CHANGE_HELP_TEXT"
-    CHANGE_SUPPORT_CHANNEL = b"CHANGE_SUPPORT_CHANNEL"
     JOINED_IN_CHANNEL = b"JOINED_IN_CHANNEL_"
     BACK_TO_ADMIN = b"BACK_TO_ADMIN"
     BACK_TO_ADMIN_SETTING = b"BACK_TO_ADMIN_SETTING"
@@ -43,7 +39,6 @@ class InlineButtonString:
     USER_SETTING_PANEL = "👀|مدیریت کاربران|👀"
     CHANNEL_PANEL = "🔐|مدیریت کانال ها|🔐"
     SEND_PANEL = "📨|بخش ارسال|📨"
-    CHANGE_CONFIGS = "⚙️|تنظیمات|⚙️"
     ADD_ADMIN = "➕| افزودن ادمین"
     DELETE_ADMIN = "➖| حذف ادمین"
     SHOW_ADMINS = "👁| مشاهده ادمین ها"
@@ -54,9 +49,6 @@ class InlineButtonString:
     BAN_USER = "❌| بن کردن کاربر"
     UNBAN_USER = "✅|  انبن کردن کاربر"
     SHOW_USER_INFO = "👀| مشخصات کاربر"
-    CHANGE_RULES_TEXT = "⚙️| تغییر متن قوانین"
-    CHANGE_HELP_TEXT = "⚙️| تغییر متن راهنما"
-    CHANGE_SUPPORT_CHANNEL = "⚙️| تغییر کانال اعتماد"
     JOINED_IN_CHANNEL = "تایید عضویت ✅"
     BACK = "📍 | بازگشت"
 
@@ -136,9 +128,6 @@ class InlineButtons:
             Button.inline(text=InlineButtonString.SEND_PANEL, data=InlineButtonsData.SEND_PANEL),
             Button.inline(text=InlineButtonString.CHANNEL_PANEL, data=InlineButtonsData.CHANNEL_PANEL)
         ),
-        (
-            Button.inline(text=InlineButtonString.CHANGE_CONFIGS, data=InlineButtonsData.CHANGE_CONFIGS),
-        ),
     )
 
 
@@ -174,22 +163,6 @@ class InlineButtons:
         (
             Button.inline(text=InlineButtonString.SEND_TO_USER, data=InlineButtonsData.SEND_TO_USER),
             Button.inline(text=InlineButtonString.SEND_TO_USERS, data=InlineButtonsData.SEND_TO_USERS)
-        ),
-        (
-            back_to(back_to=BackToEnum.ADMIN_PANEL),
-        )
-    )
-
-
-    CONFIGS_PANEL = (
-        (
-            Button.inline(text=InlineButtonString.CHANGE_RULES_TEXT, data=InlineButtonsData.CHANGE_RULES_TEXT),
-        ),
-        (
-            Button.inline(text=InlineButtonString.CHANGE_HELP_TEXT, data=InlineButtonsData.CHANGE_HELP_TEXT),
-        ),
-        (
-            Button.inline(text=InlineButtonString.CHANGE_SUPPORT_CHANNEL, data=InlineButtonsData.CHANGE_SUPPORT_CHANNEL),
         ),
         (
             back_to(back_to=BackToEnum.ADMIN_PANEL),

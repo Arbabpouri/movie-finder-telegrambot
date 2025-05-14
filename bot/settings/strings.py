@@ -2,10 +2,22 @@ from typing import Iterable
 from models.channel_model import ChannelModel
 from models.config_model import ConfigsModel
 from models.user_model import UserModel
-from settings.config import BOT_USERNAME
+from settings.config import BOT_USERNAME, DEFAULT_FILE_SIZE
 
 
 # region functions
+
+def finded_movie(name: str | None, director: str | None, actors: str | None, year: int | str | None, country: str | None, genre: str | None) -> str:
+    return (
+f"""
+🎈 اسم فیلم : {name}
+🎬 کارگردان : {director}
+🎭 بازیگران : {actors}
+🏗 سال ساخت : {year}
+🌏 کشور سازنده : {country}
+🔆 ژانر : {genre}
+"""
+    )
 
 def bot_stats(users: int, channels: int) -> str:
     return (
@@ -112,5 +124,7 @@ JOIN_TO_CHANNELS = "⚠ برای فعالیت در ربات باید عضو کا
 NOT_SEND = "🧶 پیام ارسال نشد, احتمالا ربات را بلاک کرده است"
 MEDIA_NOT_FOUND = "🎭 محتوایی یافت نشد"
 MOVIE_NOT_FOUND = "🎥 فیلمی یافت نشد"
+PLEASE_WAIT = "🧨 لطفا صبر کنید"
+LARGE_SIZE = f"🎍 حجم فایل ارسالی زیاد است, حداکثر حجم باید {DEFAULT_FILE_SIZE} مگابایت باشد"
 
 # endregion

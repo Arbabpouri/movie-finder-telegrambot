@@ -18,11 +18,25 @@ def check_db() -> None:
         print('database not found')
         create_tables()
     default_data()
+    
+def check_directory() -> None:
+    if not os.path.exists(r"./download"):
+        os.mkdir(r"./download")
+
+    if not os.path.exists(r"./download/video"):
+        os.mkdir(r"./download/video")
+    
+    if not os.path.exists(r"./download/music"):
+        os.mkdir(r"./download/music")
+    
+    if not os.path.exists(r"./download/image"):
+        os.mkdir(r"./download/image")
         
 
 if __name__ == '__main__':
 
     try:
+        check_directory()
         check_db()
         main()
     except Exception as e:

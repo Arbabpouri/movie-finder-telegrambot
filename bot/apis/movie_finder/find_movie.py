@@ -1,4 +1,6 @@
 import requests
+import json
+from settings.strings import finded_movie, MOVIE_NOT_FOUND
 
 
 def find_movie(media_dir: str) -> str | None:
@@ -29,5 +31,18 @@ def find_movie(media_dir: str) -> str | None:
     if response.status_code != 200:
         return None
     
-    print(response.text)
-    return response.text
+    result = json.loads(response.text)
+    data = result.get('filmData', None)
+    if data:
+        result = json.loads(result['filmData'])
+    
+    if result.get('name', None):
+        return finded_movie(
+            name=result.get('name', None),
+            director=result.get('director', None),
+            actors=result.get('actors', None),
+            year=result.get('year', None),
+            country=result.get('country', None),
+            genre=result.get('genre', None)
+        )
+    return MOVIE_NOT_FOUND
