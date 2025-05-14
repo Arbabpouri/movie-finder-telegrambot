@@ -264,19 +264,16 @@ async def instagram_client(url: str):
     media = await InstagramInstantdpSite(url=url).download_video()
 
     if check_result(media=media):
-        print(1)
         return media
     
     media = await InstagramCodesterraSite(url=url).download_video()
 
     if check_result(media=media):
-        print(2)
         return media
     
     media = await InstagramSaveVideoSite(url=url).download_video()
     
     if check_result(media=media):
-        print(3)
         return media
     
     return MediasDownloaded()
