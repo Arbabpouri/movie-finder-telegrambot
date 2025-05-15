@@ -37,10 +37,11 @@ async def get_insta_url(event: Message) -> None:
             user = session.query(UserModel).filter_by(user_id=event.sender_id).first()
             if not user:
                 return
-            limit = time() - user.last_use
-            if limit < 10:
-                await event.reply(time_limit(limit=limit))
+            limit = user.last_use - time()
+            if limit > 0:
+                limit_message = await event.reply(time_limit(limit=limit))
                 await asyncio.sleep(limit)
+                await limit.delete()
                 await event.reply(LIMIT_FINISHED)
                 return
             

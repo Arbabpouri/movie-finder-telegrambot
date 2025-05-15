@@ -32,10 +32,11 @@ async def get_media_for_find(event: Message) -> None:
             if not user:
                 return
             
-            limit = time() - user.last_use
-            if limit < 10:
-                await event.reply(time_limit(limit=limit))
+            limit = user.last_use - time()
+            if limit > 0:
+                limit_message = await event.reply(time_limit(limit=limit))
                 await asyncio.sleep(limit)
+                await limit_message.delete()
                 await event.reply(LIMIT_FINISHED)
                 return
         

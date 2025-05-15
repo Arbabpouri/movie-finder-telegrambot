@@ -27,11 +27,6 @@ def default_data() -> None:
             if not user:
                 session.add(UserModel(user_id=admin, is_admin=True))
             
-            configs = session.query(ConfigsModel).first()
-            if not configs:
-                configs = ConfigsModel()
-                session.add(configs)
-            
         session.commit()
 
 def create_tables() -> None:
