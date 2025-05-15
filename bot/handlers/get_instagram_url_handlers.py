@@ -41,7 +41,7 @@ async def get_insta_url(event: Message) -> None:
             if limit > 0:
                 limit_message = await event.reply(time_limit(limit=limit))
                 await asyncio.sleep(limit)
-                await limit.delete()
+                await limit_message.delete()
                 await event.reply(LIMIT_FINISHED)
                 return
             

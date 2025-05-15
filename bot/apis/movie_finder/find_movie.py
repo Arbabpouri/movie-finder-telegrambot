@@ -34,18 +34,17 @@ async def find_movie(media_dir: str) -> str | None:
 
         async with aiohttp.ClientSession() as session:
             async with session.post(url, headers=headers, data=data) as response:
+                
+                print('status : ', response.status, 'result : ', await response.text())
+                
                 if response.status != 200:
-                    return None
+                    return MOVIE_NOT_FOUND
                 
                 result = await response.json()
                 data = result.get('filmData', None)
                 
-                if data and data.startswith("{"):
-                    result = json.loads(result['filmData'])
-                else:
-                    return MOVIE_NOT_FOUND
-                
-                if result.get('name', None):
+                if data:
+                    result = json.loads(data)
                     return finded_movie(
                         name=result.get('name', None),
                         director=result.get('director', None),
@@ -54,7 +53,7 @@ async def find_movie(media_dir: str) -> str | None:
                         country=result.get('country', None),
                         genre=result.get('genre', None)
                     )
-                return MOVIE_NOT_FOUND
+                
 
     except Exception as e:
         print(e)
