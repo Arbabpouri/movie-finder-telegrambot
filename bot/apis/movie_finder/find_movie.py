@@ -34,9 +34,7 @@ async def find_movie(media_dir: str) -> str | None:
 
         async with aiohttp.ClientSession() as session:
             async with session.post(url, headers=headers, data=data) as response:
-                
-                print('status : ', response.status, 'result : ', await response.text())
-                
+                                
                 if response.status != 200:
                     return MOVIE_NOT_FOUND
                 

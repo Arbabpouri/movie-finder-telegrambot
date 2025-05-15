@@ -26,10 +26,12 @@ class InlineButtonsData:
     BACK_TO_ADMIN_SETTING = b"BACK_TO_ADMIN_SETTING"
     CANCEL_ADMIN = b"CANCEL_ADMIN"
     CANCEL_USER = b"CANCEL_USER"
+    CHECK_MOVIE = b"CHECK_MOVIE_"
     
     
     delete_channel = lambda channel_id: f"{InlineButtonsData.DELETE_CHANNEL.decode()}{channel_id}".encode()
     joined_in_channel = lambda user_id: f"{InlineButtonsData.JOINED_IN_CHANNEL.decode()}{user_id}".encode()
+    check_movie = lambda movie_id: f"{InlineButtonsData.CHECK_MOVIE.decode()}{movie_id}".encode()
     
 
 # All Inline Button Text
@@ -51,6 +53,7 @@ class InlineButtonString:
     SHOW_USER_INFO = "👀| مشخصات کاربر"
     JOINED_IN_CHANNEL = "تایید عضویت ✅"
     BACK = "📍 | بازگشت"
+    CHECK_MOVIE = "⛓ مجدد تست کن"
 
 
 # all backs enum, using for InlineButtons.back_to
@@ -114,6 +117,11 @@ class InlineButtons:
                 
         
         return Button.inline(text=text, data=data)
+
+
+    @staticmethod
+    def check_movie(movie_id: int):
+        return (Button.inline(text=InlineButtonString.CHECK_MOVIE, data=InlineButtonsData.check_movie(movie_id)), )
 
 
     ADMIN_PANEL = (

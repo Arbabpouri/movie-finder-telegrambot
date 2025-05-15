@@ -3,15 +3,16 @@
 import asyncio
 import os
 from time import time
-from telethon.events import NewMessage, StopPropagation
+from telethon.events import NewMessage, StopPropagation, CallbackQuery
 from telethon.custom import Message
-from telethon.types import PeerChannel
+from telethon.types import PeerChannel, MessageMediaDocument
+from buttons.inline_buttons import InlineButtons
 from functions.filters_functions import filter_user_move
 from functions.step_functions import Parts, set_step, delete_step
 from settings.client import client
-from settings.strings import MEDIA_NOT_FOUND, PLEASE_WAIT, time_limit, LIMIT_FINISHED
+from settings.strings import MEDIA_NOT_FOUND, PLEASE_WAIT, time_limit, LIMIT_FINISHED, LARGE_SIZE
 from settings.database import SessionLocal, MovieModel, UserModel
-from settings.config import MEDIA_CHANNEL
+from settings.config import MEDIA_CHANNEL, DEFAULT_FILE_SIZE
 from apis.downloaders.instagram import instagram_client
 from apis.movie_finder.find_movie import find_movie
 
@@ -51,7 +52,7 @@ async def get_insta_url(event: Message) -> None:
                 
                 get_msg = await client.get_messages(PeerChannel(MEDIA_CHANNEL), ids=obj.msg_id)
                 if get_msg:
-                    await client.send_message(event.chat_id, get_msg)
+                    await client.send_message(event.chat_id, get_msg, buttons=InlineButtons.check_movie(obj.id))
                     return
                 
                 session.delete(obj)
@@ -65,12 +66,14 @@ async def get_insta_url(event: Message) -> None:
             
             find = await find_movie(media.MEDIAS[0])
             media.CAPTION = find
-            
-            msg = await client.send_file(event.chat_id, file=media.MEDIAS[0], caption=media.CAPTION)
-            msg = await client.send_message(PeerChannel(MEDIA_CHANNEL), msg)
-            
-            obj = MovieModel(url=url, msg_id=msg.id)
+
+            msg_saved = await client.send_file(PeerChannel(MEDIA_CHANNEL), file=media.MEDIAS[0], caption=media.CAPTION)
+            obj = MovieModel(url=url, msg_id=msg_saved.id)
+            session.add(obj)
             user.last_use = time() + 10
+            session.commit()
+            await client.send_message(event.chat_id, msg_saved, buttons=InlineButtons.check_movie(obj.id))
+
             session.add(obj)
             session.commit()
     
@@ -84,5 +87,70 @@ async def get_insta_url(event: Message) -> None:
             os.remove(media.MEDIAS[0])
         raise StopPropagation
     
+
+# endregion
+
+# region CallBackQuery Handlers
+
+# check bad media
+@client.on(event=CallbackQuery(func=filter_user_move))
+async def check_agien_movie(event: CallbackQuery.Event) -> None:
+    
+    try:
+        
+        set_step(event.sender_id, Parts.FIND_MOVIE)
+        wait_msg = await event.reply(PLEASE_WAIT)
+        media = None
+        
+        with SessionLocal() as session:
+            user = session.query(UserModel).filter_by(user_id=event.sender_id).first()
+            if not user:
+                return
+            
+            limit = user.last_use - time()
+            if limit > 0:
+                limit_message = await event.reply(time_limit(limit=limit))
+                await asyncio.sleep(limit)
+                await limit_message.delete()
+                await event.reply(LIMIT_FINISHED)
+                return
+            
+            message = await event.get_message()
+            
+            size_mb = message.file.size / 1024 / 1024 # byte to Mb
+            if size_mb > DEFAULT_FILE_SIZE:
+                await event.reply(LARGE_SIZE)
+                return
+            
+            if isinstance(message.media, MessageMediaDocument) and message.media.video:
+                await event.answer(PLEASE_WAIT, alert=True)
+                
+                movie_id = int(str(event.data.decode()).split("_")[-1])
+                
+                movie = session.query(MovieModel).filter_by(id=movie_id).first()
+                media = await client.download_media(message.media, file=r'download/video/')
+                find = await find_movie(media_dir=media)
+                
+                if movie:
+                    msg_saved = await client.send_file(PeerChannel(MEDIA_CHANNEL), message, caption=find)
+                    movie.msg_id = msg_saved.id
+                    await client.send_message(event.chat_id, msg_saved, buttons=InlineButtons.check_movie(msg_saved.id))
+                else:
+                    await event.reply(find)
+                
+                user.last_use = time() + 10
+                session.commit()
+            
+    except Exception as e:
+        print(e)
+    
+    finally:
+        delete_step(event.sender_id)
+        await wait_msg.delete()
+        if media:
+            if os.path.exists(media):
+                os.remove(media)
+        raise StopPropagation
+
 
 # endregion

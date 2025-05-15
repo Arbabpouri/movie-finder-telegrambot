@@ -129,4 +129,12 @@ async def filter_get_media_for_find(event) -> bool:
         await filter_user_move(event=event)
     )
 
+async def filter_check_movie(event) -> bool:
+    
+    return bool(
+        event.is_private and
+        str(event.data.decode()).startswith(InlineButtonsData.CHECK_MOVIE.decode()) and
+        await filter_user_move(event)
+    )
+
 # endregion
