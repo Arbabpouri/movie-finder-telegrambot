@@ -2,9 +2,9 @@
 
 
 SESSION_NAME = "MovieFinder"
-API_ID = 12345678
-API_HASH = "your_api_hash_here"
-BOT_TOKEN = "123456:ABC-DEF1234ghIkl-zyx57W2v1u123ew11"
+API_ID = 123
+API_HASH = "123"
+BOT_TOKEN = ""
 BOT_USERNAME = "BotFather"  # Without @, example Folabetbot
 DEFAULT_ADMINS_USER_ID = {2056493966, } # set data type
 CREATOR_USER_ID = 2056493966
