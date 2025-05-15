@@ -25,6 +25,7 @@ async def get_insta_url(event: Message) -> None:
     
     try:
         url = str(event.message.message)
+        media = None
         
         wait_msg = await event.reply(PLEASE_WAIT)
         
@@ -33,7 +34,7 @@ async def get_insta_url(event: Message) -> None:
             
             if obj:
                 
-                get_msg = await client.get_messages(ids=obj.msg_id)
+                get_msg = await client.get_messages(PeerChannel(MEDIA_CHANNEL), ids=obj.msg_id)
                 if get_msg:
                     await client.send_message(event.chat_id, get_msg)
                     return
@@ -57,9 +58,12 @@ async def get_insta_url(event: Message) -> None:
             session.add(obj)
             session.commit()
     
+    except Exception as e:
+        print(e)
+    
     finally:
         await wait_msg.delete()
-        if os.path.exists(media.MEDIAS[0]):
+        if media and os.path.exists(media.MEDIAS[0]):
             os.remove(media.MEDIAS[0])
         raise StopPropagation
     

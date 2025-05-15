@@ -2,9 +2,7 @@ from uuid import uuid4
 import aiohttp
 import json
 from apis.downloaders import BaseDownloader, MediasDownloaded
-from moviepy import VideoFileClip
 import re
-import os
 
 
 
@@ -47,6 +45,8 @@ class InstagramSaveVideoSite(BaseDownloader):
                                                         
                     urls = re.findall(self.__vid_pattern, result)
 
+                    urls += list(map(lambda x: x[1], re.findall(self.__img_pattern, result)))
+
                     if not urls:
                         return MediasDownloaded(RESULT=None)
                                         
@@ -55,7 +55,7 @@ class InstagramSaveVideoSite(BaseDownloader):
 
                     try:
                     
-                        for media in urls:
+                        for media in urls[0:1]:
 
                             async with session.get(str(media)) as m:
 
@@ -67,9 +67,7 @@ class InstagramSaveVideoSite(BaseDownloader):
                                 with open(path, "wb") as file:
                                     file.write(await m.read())
 
-                                media_obj = MediasDownloaded(path)
-
-                                medias.MEDIAS.append(media_obj)
+                                medias.MEDIAS.append(path)
                         
                     except: pass
                     
@@ -254,7 +252,6 @@ class InstagramCodesterraSite(BaseDownloader):
 async def instagram_client(url: str):
 
     def check_result(media) -> bool:
-        print(media)
 
         if isinstance(media, MediasDownloaded) and media.MEDIAS:
 

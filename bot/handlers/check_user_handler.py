@@ -53,7 +53,7 @@ async def check_user_text(event: Message) -> None:
             raise StopPropagation
         
         if text.startswith(Commands.START):
-            await event.respond(START_MENU, buttons=TextButtons.START_MENU)
+            await event.respond(START_MENU)
             raise StopPropagation()
             
     finally:
