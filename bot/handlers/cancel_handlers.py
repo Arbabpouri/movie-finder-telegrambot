@@ -13,7 +13,7 @@ from settings.client import client
 # region CallBackQuery Handlers
 
 # CallbackQuery handler, cancel and delete step
-@client.on(event=CallbackQuery(data=InlineButtonsData.CANCEL_USER))
+@client.on(event=CallbackQuery(data=InlineButtonsData.CANCEL_USER, func=lambda e: e.is_private))
 async def cancel_user_inline(event: CallbackQuery.Event) -> None:
     
     try:
@@ -29,7 +29,7 @@ async def cancel_user_inline(event: CallbackQuery.Event) -> None:
     
     
 # CallbackQuery handler, cancel and delete step
-@client.on(event=CallbackQuery(data=InlineButtonsData.CANCEL_ADMIN))
+@client.on(event=CallbackQuery(data=InlineButtonsData.CANCEL_ADMIN, func=lambda e: e.is_private))
 async def cancel_admin_inline(event: CallbackQuery.Event) -> None:
     
     try:

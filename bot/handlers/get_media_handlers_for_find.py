@@ -46,7 +46,7 @@ async def get_media_for_find(event: Message) -> None:
             
             media = await client.download_media(event.message, file=r'download/video/')
             
-            find = find_movie(media_dir=media)
+            find = await find_movie(media_dir=media)
             
             await event.reply(find)
             

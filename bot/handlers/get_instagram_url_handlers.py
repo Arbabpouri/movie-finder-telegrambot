@@ -62,7 +62,7 @@ async def get_insta_url(event: Message) -> None:
                 await event.reply(MEDIA_NOT_FOUND)
                 return
             
-            find = find_movie(media.MEDIAS[0])
+            find = await find_movie(media.MEDIAS[0])
             media.CAPTION = find
             
             msg = await client.send_file(event.chat_id, file=media.MEDIAS[0], caption=media.CAPTION)
@@ -79,7 +79,7 @@ async def get_insta_url(event: Message) -> None:
     finally:
         delete_step(event.sender_id)
         await wait_msg.delete()
-        if media and os.path.exists(media.MEDIAS[0]):
+        if media and media.MEDIAS and os.path.exists(media.MEDIAS[0]):
             os.remove(media.MEDIAS[0])
         raise StopPropagation
     

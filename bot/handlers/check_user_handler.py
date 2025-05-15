@@ -6,10 +6,11 @@ from buttons.commands import Commands
 from settings.strings import START_MENU
 from settings.client import client
 from functions.check_user import check_user
+from functions.step_functions import delete_step
 
 
 # CallbackQuery handler, show send message panel
-@client.on(event=CallbackQuery())
+@client.on(event=CallbackQuery(func=lambda e: e.is_private))
 async def check_user_inline(event: CallbackQuery.Event) -> None:
     
     try:
@@ -35,12 +36,11 @@ async def check_user_inline(event: CallbackQuery.Event) -> None:
             
 
 # NewMessage handler, show send message panel
-@client.on(event=NewMessage(pattern=r".*", incoming=True))
+@client.on(event=NewMessage(func=lambda e: e.is_private))
 async def check_user_text(event: Message) -> None:
     
     try:
-    
-
+            
         invited_by = None
         text = str(event.message.message)
         if text.startswith(f"{Commands.START} "):
@@ -48,13 +48,14 @@ async def check_user_text(event: Message) -> None:
             await event.delete()
             invited_by = text.split(" ")[-1]
             invited_by = int(invited_by) if invited_by else None
-    
+        print(event)
         if not await check_user(event.sender_id, invited_by):
             raise StopPropagation
         
         if text.startswith(Commands.START):
             await event.respond(START_MENU)
-            raise StopPropagation()
+            delete_step(event.sender_id)
+            raise StopPropagation
             
     finally:
         pass
