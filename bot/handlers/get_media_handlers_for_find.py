@@ -1,13 +1,16 @@
 # region imports
-
+import os
+import asyncio
+from time import time
 from telethon.events import NewMessage, StopPropagation
 from telethon.custom import Message
 from functions.filters_functions import filter_get_media_for_find
+from functions.step_functions import Parts, set_step, delete_step
 from settings.client import client
 from settings.config import DEFAULT_FILE_SIZE
-from settings.strings import LARGE_SIZE, PLEASE_WAIT
+from settings.strings import LARGE_SIZE, PLEASE_WAIT, time_limit, LIMIT_FINISHED
+from settings.database import SessionLocal, UserModel
 from apis.movie_finder.find_movie import find_movie
-import os
 
 # endregion
 
@@ -20,24 +23,41 @@ async def get_media_for_find(event: Message) -> None:
     
     try:
         
-        size_mb = event.file.size / 1024 / 1024
-        
+        set_step(event.sender_id, Parts.FIND_MOVIE)
         msg = await event.reply(PLEASE_WAIT)
-        if size_mb > DEFAULT_FILE_SIZE:
-            await event.reply(LARGE_SIZE)
-            return
+        size_mb = event.file.size / 1024 / 1024 # byte to Mb
         
+        with SessionLocal() as session:
+            user = session.query(UserModel).filter_by(user_id=event.sender_id).first()
+            if not user:
+                return
+            
+            limit = time() - user.last_use
+            if limit < 10:
+                await event.reply(time_limit(limit=limit))
+                await asyncio.sleep(limit)
+                await event.reply(LIMIT_FINISHED)
+                return
         
-        media = await client.download_media(event.message, file=r'download/video/')
-        
-        find = find_movie(media_dir=media)
-        
-        await event.reply(find)
+            
+            if size_mb > DEFAULT_FILE_SIZE:
+                await event.reply(LARGE_SIZE)
+                return
+            
+            media = await client.download_media(event.message, file=r'download/video/')
+            
+            find = find_movie(media_dir=media)
+            
+            await event.reply(find)
+            
+            user.last_use = time() + 10
+            session.commit()
             
     except Exception as e:
         print(e)
     
     finally:
+        delete_step(event.sender_id)
         await msg.delete()
         if media:
             if os.path.exists(media):

@@ -19,18 +19,15 @@ f"""
 """
     )
 
+
+def time_limit(limit: int | float) -> str:
+    return f"⌛ شما به تازگی از ربات استفاده کردید لطفا {int(limit)} ثانیه دیگر مجدد تست کنید" 
+
+
 def bot_stats(users: int, channels: int) -> str:
     return (
         f"🫂 | کاربران : {users}\n"
         f"🔐 | کانال های قفل شده : {channels}\n"
-    )
-
-
-def my_account(user: UserModel) -> str:
-    return (
-        f"🔢 شناسه عددی : <code>{user.user_id}</code>\n\n"
-        f"💳 موجودی شما : {user.balance:,} تومان\n\n"
-        f"👥 تعداد زیر مجموعه های شما : {len(user.user_referrals)}"
     )
 
 
@@ -98,7 +95,6 @@ CONTACT_US = "💬 تنها جهت پیگیری برداشتتان پیام ده
 SELECT = "⭕️ یک مورد را انتخاب کنید👇"
 BACKED = "🔙 بازگشتید"
 NEW_UPDATE = "💭 در اپدیت های بعدی اضافه میشود"
-CANCEL =  "📍 برای کنسل کردن از /cancel استفاده کنید"
 CANCELED = "❤ عملیات با موفقیت کنسل شد"
 DELETED = "❌ با موفقیت حذف شد"
 ADDED = "✅ با موفقیت اضافه شد"
@@ -106,11 +102,11 @@ NO_YOU = "⛔ نمیتوانید روی خود کاری کنید"
 IS_CREATOR = "⛔ ایشان سازنده ربات است"
 USER_EXIST = "👤 این شخص در لیست وجود دارد"
 USER_NOT_EXIST = "👤 این شخص در لیست وجود ندارد, دقت کنید"
-ENTER_USER_ID = f"🔢 لطفا ایدی عددی را ارسال کنید\n\n{CANCEL}"
-ENTER_TEXT = f"📜 لطفا متن را ارسال کنید : \n\n{CANCEL}"
-ENTER_VALUE = f"📊 لطفا مقدار را وارد کنید : \n\n{CANCEL}"
-ADD_CHANNEL = f"📌 لطفا ابتدا ربات را در کانال ادمین کرده و سپس یک پیام از کانال برای ربات فورارد کنید \n\n {CANCEL}"
-ENTER_URL = f"🔑 لطفا لینک را ارسال کنید : \n\n{CANCEL}"
+ENTER_USER_ID = f"🔢 لطفا ایدی عددی را ارسال کنید"
+ENTER_TEXT = f"📜 لطفا متن را ارسال کنید : "
+ENTER_VALUE = f"📊 لطفا مقدار را وارد کنید : "
+ADD_CHANNEL = f"📌 لطفا ابتدا ربات را در کانال ادمین کرده و سپس یک پیام از کانال برای ربات فورارد کنید "
+ENTER_URL = f"🔑 لطفا لینک را ارسال کنید : "
 PLEASE_START_BOT = "⚠ باید اول ربات را استارت کند"
 ENTER_NUMBER = "⛔ فقط مقدار عددی وارد کنید ⛔"
 BOT_NOT_ADMIN = "🤖 ربات ادمین نیست"
@@ -124,7 +120,7 @@ JOIN_TO_CHANNELS = "⚠ برای فعالیت در ربات باید عضو کا
 NOT_SEND = "🧶 پیام ارسال نشد, احتمالا ربات را بلاک کرده است"
 MEDIA_NOT_FOUND = "🎭 محتوایی یافت نشد"
 MOVIE_NOT_FOUND = "🎥 فیلمی یافت نشد"
-PLEASE_WAIT = "🧨 لطفا صبر کنید"
+PLEASE_WAIT = "⌛️"
 LARGE_SIZE = f"🎍 حجم فایل ارسالی زیاد است, حداکثر حجم باید {DEFAULT_FILE_SIZE} مگابایت باشد"
-
+LIMIT_FINISHED = "🎨 الان میتوانید ارسال کنید"
 # endregion

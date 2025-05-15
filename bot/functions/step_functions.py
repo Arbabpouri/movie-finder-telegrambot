@@ -25,6 +25,7 @@ class Parts:
     SHOW_USER_INFO = 10
     GET_MESSAGE = 11
     GET_MESSAGE_SEND_TO_USER = 12
+    FIND_MOVIE = 13
 
 redis_client = redis.Redis(host='127.0.0.1', port=6379, db=0)
 

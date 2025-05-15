@@ -1,17 +1,19 @@
 # region imports
 
+import asyncio
+import os
+from time import time
 from telethon.events import NewMessage, StopPropagation
 from telethon.custom import Message
 from telethon.types import PeerChannel
-from buttons.text_buttons import TextButtons, TextButtonsString
 from functions.filters_functions import filter_user_move
+from functions.step_functions import Parts, set_step, delete_step
 from settings.client import client
-from settings.strings import MEDIA_NOT_FOUND, PLEASE_WAIT
-from settings.database import SessionLocal, MovieModel
+from settings.strings import MEDIA_NOT_FOUND, PLEASE_WAIT, time_limit, LIMIT_FINISHED
+from settings.database import SessionLocal, MovieModel, UserModel
 from settings.config import MEDIA_CHANNEL
 from apis.downloaders.instagram import instagram_client
 from apis.movie_finder.find_movie import find_movie
-import os
 
 # endregion
 
@@ -24,12 +26,24 @@ import os
 async def get_insta_url(event: Message) -> None:
     
     try:
+        set_step(event.sender_id, Parts.FIND_MOVIE)
         url = str(event.message.message)
         media = None
         
         wait_msg = await event.reply(PLEASE_WAIT)
         
         with SessionLocal() as session:
+            
+            user = session.query(UserModel).filter_by(user_id=event.sender_id).first()
+            if not user:
+                return
+            limit = time() - user.last_use
+            if limit < 10:
+                await event.reply(time_limit(limit=limit))
+                await asyncio.sleep(limit)
+                await event.reply(LIMIT_FINISHED)
+                return
+            
             obj = session.query(MovieModel).filter_by(url=url).first()
             
             if obj:
@@ -41,7 +55,7 @@ async def get_insta_url(event: Message) -> None:
                 
                 session.delete(obj)
                 session.commit()
-            
+                        
             media = await instagram_client(url)
             
             if not media.MEDIAS:
@@ -55,6 +69,7 @@ async def get_insta_url(event: Message) -> None:
             msg = await client.send_message(PeerChannel(MEDIA_CHANNEL), msg)
             
             obj = MovieModel(url=url, msg_id=msg.id)
+            user.last_use = time() + 10
             session.add(obj)
             session.commit()
     
@@ -62,6 +77,7 @@ async def get_insta_url(event: Message) -> None:
         print(e)
     
     finally:
+        delete_step(event.sender_id)
         await wait_msg.delete()
         if media and os.path.exists(media.MEDIAS[0]):
             os.remove(media.MEDIAS[0])
