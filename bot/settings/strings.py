@@ -1,7 +1,7 @@
 from typing import Iterable
 from models.channel_model import ChannelModel
 from models.user_model import UserModel
-from settings.config import BOT_USERNAME, DEFAULT_FILE_SIZE
+from settings.config import DEFAULT_FILE_SIZE
 
 
 # region functions
@@ -91,7 +91,7 @@ ENTER_NUMBER = "⛔ فقط مقدار عددی وارد کنید ⛔"
 BOT_NOT_ADMIN = "🤖 ربات ادمین نیست"
 ERROR = "⁉💔 مشکلی پیش امد لطفا مجدد تلاش کنید و اگر چندمین بار است این پیام را میبینید به برنامه نویس گزارش کنید"
 UPDATED = "💥 اپدیت شد"
-TEXT_IS_LONG = "❌ تعداد کاراکتر های ارسالی زیاد است لطفا کوتاه تر کنید"
+TEXT_IS_LONG = "❌ تعداد کاراکتر های ارسالی زیاد است لطفا کوتاه تر کنید\nحداکثر کاراکتر مجاز {TEXT_MAX_LENGTH} کاراکتر است"
 ENTER_MESSAGE = "💎 لطفا پیام خود را ارسال کنید"
 SENDING = "📌 درحال ارسال . . ."
 CHANNEL_ALREADY_EXIST = "⚠ این کانال وجود دارد لطفا کانال دیگری را ارسال کنید"

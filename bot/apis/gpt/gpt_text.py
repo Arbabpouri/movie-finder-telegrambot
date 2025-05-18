@@ -1,0 +1,32 @@
+from openai import AsyncOpenAI
+from settings.config import GPT_API_KEY, gpt_prompt_find_movie, GPT_MODEL
+
+async def chat_gpt_text(text: str) -> str | None:
+
+    try:
+
+        if GPT_API_KEY:
+            
+            client = AsyncOpenAI(
+                api_key=GPT_API_KEY,
+            )
+
+            completion = await client.chat.completions.create(
+                model=GPT_MODEL,
+                messages=[
+                    {"role": "system", "content": "You are a helpful assistant."},
+                    {
+                        "role": "user",
+                        "content": gpt_prompt_find_movie(text)
+                    },
+                ]
+            )
+
+            if content := completion.choices[0].message.content:
+                return content
+    
+        return None
+        
+    except Exception as e:
+        print("error in gpt orginal api : ", e)
+        return None
