@@ -1,5 +1,5 @@
 from openai import AsyncOpenAI
-from settings.config import GPT_API_KEY, gpt_prompt_find_movie, GPT_MODEL
+from settings.config import GPT_API_KEY, gpt_prompt_find_movie, GPT_MODEL, GPT_NOT_FOUND
 
 async def chat_gpt_text(text: str) -> str | None:
 
@@ -23,6 +23,8 @@ async def chat_gpt_text(text: str) -> str | None:
             )
 
             if content := completion.choices[0].message.content:
+                if content.strip() == GPT_NOT_FOUND:
+                    return None
                 return content
     
         return None

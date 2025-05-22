@@ -1,22 +1,34 @@
-from typing import Iterable
+from googletrans import Translator
+from typing import Iterable, Optional
 from models.channel_model import ChannelModel
 from models.user_model import UserModel
 from settings.config import DEFAULT_FILE_SIZE
 
-
 # region functions
 
-def finded_movie(name: str | None, director: str | None, actors: str | None, year: int | str | None, country: str | None, genre: str | None) -> str:
-    return (
-f"""
-🎈 اسم فیلم : {name}
-🎬 کارگردان : {director}
-🎭 بازیگران : {actors}
-🏗 سال ساخت : {year}
-🌏 کشور سازنده : {country}
-🔆 ژانر : {genre}
-"""
-    )
+async def translate_to(text: str, to: Optional[str] = 'fa') -> str:
+    async with Translator() as translator:
+        translated = await translator.translate(text, dest='fa')
+        return translated.text
+
+
+async def finded_movie(name: str | None = None, director: str | None = None, actors: str | None = None,
+                 year: int | str | None = None, country: str | None = None, genre: str | None = None, 
+                 discription: str | None = None) -> str:
+    
+    text = ""
+    if name: text += f"🎬 نام فیلم : {name}\n"
+    if director: text += f"🎭 کارگردان : {director}\n"
+    if actors: text += f"🎭 بازیگران : {actors}\n"
+    if year: text += f"🏗 سال ساخت : {year}\n"
+    if country: text += f"🌏 کشور سازنده : {country}\n"
+    if genre: text += f"🔆 ژانر : {genre}\n\n"
+    if discription: 
+        t = await translate_to(discription)
+        
+        text += f"\n📜 توضیحات : {t if t else discription}\n\n"
+        
+    return text
 
 
 def time_limit(limit: int | float) -> str:

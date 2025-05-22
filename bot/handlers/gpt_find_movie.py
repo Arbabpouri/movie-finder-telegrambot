@@ -3,6 +3,8 @@ import asyncio
 from time import time
 from telethon.events import NewMessage, StopPropagation
 from telethon.custom import Message
+from telethon.tl.functions.messages import SetTypingRequest
+from telethon.tl.types import SendMessageTypingAction
 from functions.filters_functions import filter_user_move
 from functions.step_functions import Parts, set_step, delete_step
 from settings.client import client
@@ -10,6 +12,7 @@ from settings.strings import PLEASE_WAIT, time_limit, LIMIT_FINISHED, TEXT_IS_LO
 from settings.database import SessionLocal, UserModel
 from settings.config import TEXT_MAX_LENGTH
 from apis.gpt.gpt_text import chat_gpt_text
+from apis.movie_finder.movie_info import get_movie_info
 
 # endregion
 
@@ -23,7 +26,7 @@ async def gpt_find_movie(event: Message) -> None:
     try:
         
         set_step(event.sender_id, Parts.FIND_MOVIE_GPT)
-        msg = await event.reply(PLEASE_WAIT)
+        wait_msg = None
         
         with SessionLocal() as session:
             user = session.query(UserModel).filter_by(user_id=event.sender_id).first()
@@ -38,16 +41,18 @@ async def gpt_find_movie(event: Message) -> None:
                 await event.reply(LIMIT_FINISHED)
                 return
             
+            wait_msg = await event.reply(PLEASE_WAIT)
+            await client(SetTypingRequest(peer=event.chat_id, action=SendMessageTypingAction()))
+            
             text = str(event.message.message)
             
             if len(text) > TEXT_MAX_LENGTH:
                 await event.reply(TEXT_IS_LONG)
                 return None
             
-            
             find = await chat_gpt_text(text)
-            
-            await event.reply(find if find else MOVIE_NOT_FOUND)
+                        
+            await event.reply(await get_movie_info(find) if find else MOVIE_NOT_FOUND)
             
             user.last_use = time() + 10
             session.commit()
@@ -57,7 +62,8 @@ async def gpt_find_movie(event: Message) -> None:
     
     finally:
         delete_step(event.sender_id)
-        await msg.delete()
+        if wait_msg: 
+            await wait_msg.delete()
         raise StopPropagation
     
 

@@ -99,8 +99,9 @@ async def check_agien_movie(event: CallbackQuery.Event) -> None:
     try:
         
         set_step(event.sender_id, Parts.FIND_MOVIE)
-        wait_msg = await event.reply(PLEASE_WAIT)
+        
         media = None
+        wait_msg = None
         
         with SessionLocal() as session:
             user = session.query(UserModel).filter_by(user_id=event.sender_id).first()
@@ -114,6 +115,8 @@ async def check_agien_movie(event: CallbackQuery.Event) -> None:
                 await limit_message.delete()
                 await event.reply(LIMIT_FINISHED)
                 return
+            
+            wait_msg = await event.reply(PLEASE_WAIT)
             
             message = await event.get_message()
             
@@ -146,7 +149,8 @@ async def check_agien_movie(event: CallbackQuery.Event) -> None:
     
     finally:
         delete_step(event.sender_id)
-        await wait_msg.delete()
+        if wait_msg: 
+            await wait_msg.delete()
         if media:
             if os.path.exists(media):
                 os.remove(media)

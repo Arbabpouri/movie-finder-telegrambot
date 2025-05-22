@@ -24,7 +24,7 @@ async def get_media_for_find(event: Message) -> None:
     try:
         
         set_step(event.sender_id, Parts.FIND_MOVIE)
-        msg = await event.reply(PLEASE_WAIT)
+        wait_msg = None
         size_mb = event.file.size / 1024 / 1024 # byte to Mb
         
         with SessionLocal() as session:
@@ -39,7 +39,8 @@ async def get_media_for_find(event: Message) -> None:
                 await limit_message.delete()
                 await event.reply(LIMIT_FINISHED)
                 return
-        
+            
+            wait_msg = await event.reply(PLEASE_WAIT)
             
             if size_mb > DEFAULT_FILE_SIZE:
                 await event.reply(LARGE_SIZE)
@@ -59,7 +60,8 @@ async def get_media_for_find(event: Message) -> None:
     
     finally:
         delete_step(event.sender_id)
-        await msg.delete()
+        if wait_msg: 
+            await wait_msg.delete()
         if media:
             if os.path.exists(media):
                 os.remove(media)
