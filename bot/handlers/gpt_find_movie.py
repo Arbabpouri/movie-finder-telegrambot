@@ -8,9 +8,9 @@ from telethon.tl.types import SendMessageTypingAction
 from functions.filters_functions import filter_user_move
 from functions.step_functions import Parts, set_step, delete_step
 from settings.client import client
-from settings.strings import PLEASE_WAIT, time_limit, LIMIT_FINISHED, TEXT_IS_LONG, MOVIE_NOT_FOUND
-from settings.database import SessionLocal, UserModel
-from settings.config import TEXT_MAX_LENGTH
+from settings.strings import PLEASE_WAIT, time_limit, LIMIT_FINISHED, TEXT_IS_LONG, MOVIE_NOT_FOUND, finded_movie
+from settings.database import SessionLocal, UserModel, MovieInfoModel
+from settings.config import TEXT_MAX_LENGTH, GPT_MODEL
 from apis.gpt.gpt_text import chat_gpt_text
 from apis.movie_finder.movie_info import get_movie_info
 
@@ -50,7 +50,19 @@ async def gpt_find_movie(event: Message) -> None:
                 await event.reply(TEXT_IS_LONG)
                 return None
             
-            find = await chat_gpt_text(text)
+            find = await chat_gpt_text(text, model=GPT_MODEL)
+            
+            with SessionLocal() as session:
+                movie = session.query(MovieInfoModel).filter_by(name=find.strip().lower()).first()
+                if movie:
+                    await event.reply(await finded_movie(
+                            name=movie.name,
+                            year=movie.year,
+                            discription=movie.discription,
+                        )
+                    )
+                
+                    return
                         
             await event.reply(await get_movie_info(find) if find else MOVIE_NOT_FOUND)
             

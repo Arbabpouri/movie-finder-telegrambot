@@ -12,7 +12,10 @@ DEFAULT_SUPPORT_CHANNEL_URL = "t.me/ModernYar" # url form, not username
 MEDIA_CHANNEL = 2552559419
 DEFAULT_FILE_SIZE = 20  # Mb
 TEXT_MAX_LENGTH = 200
+
 GPT_MODEL = "gpt-4.1"
+GPT_MODEL_CHEAP = "gpt-4.1-nano"
+
 GPT_API_KEY = ""
 
 GPT_NOT_FOUND = "None"
@@ -23,3 +26,13 @@ f"""If Plot or Movie name(any language). Reply(in English Only Movie Name withou
 Plot Or name: {text}
 """
     )
+    
+def gpt_prompt_movie_info(movie_name: str) -> str:
+    return (
+f"""
+This is the name of the series: {movie_name}
+Write in just 4 lines. Not more lines about it and give it to me. Don't say anything else, just write the synopsis.
+Only 4 line not more . ONLY IN 4 LINe
+"""
+    )
+    

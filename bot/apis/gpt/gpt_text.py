@@ -1,7 +1,7 @@
 from openai import AsyncOpenAI
-from settings.config import GPT_API_KEY, gpt_prompt_find_movie, GPT_MODEL, GPT_NOT_FOUND
+from settings.config import GPT_API_KEY, gpt_prompt_find_movie, GPT_NOT_FOUND
 
-async def chat_gpt_text(text: str) -> str | None:
+async def chat_gpt_text(text: str, model: str) -> str | None:
 
     try:
 
@@ -12,7 +12,7 @@ async def chat_gpt_text(text: str) -> str | None:
             )
 
             completion = await client.chat.completions.create(
-                model=GPT_MODEL,
+                model=model,
                 messages=[
                     {"role": "system", "content": "You are a helpful assistant."},
                     {
