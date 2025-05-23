@@ -1,8 +1,17 @@
 import aiohttp
+import re
 from settings.strings import finded_movie
 from settings.config import GPT_MODEL_CHEAP, gpt_prompt_movie_info
 from settings.database import SessionLocal, MovieInfoModel
 from apis.gpt.gpt_text import chat_gpt_text
+
+
+
+def clean_string(input_str):
+    pattern = r'[^\u0600-\u06FF\uFB8A\u067E\u0686\u06AF\u200C\u200Fa-zA-Z0-9]'
+    cleaned_str = re.sub(pattern, '', input_str)
+    return cleaned_str
+
 
 async def get_movie_info(movie_name: str) -> str:
     """
@@ -14,10 +23,9 @@ async def get_movie_info(movie_name: str) -> str:
         
         API_URL = f"https://api.themoviedb.org/3/search/movie?query={movie_name}"
         HEADERS = {
-            "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIxYTJlOTk0MmVjMDQ5YWExNjU1Y2NjYTA1M2E5N2YzNCIsIm5iZiI6MTc0Nzg5NzQyOC42NjIwMDAyLCJzdWIiOiI2ODJlY2M1NGQ1MzFlNGI5NDE2ODQ2NGQiLCJzY29wZXMiOlsiYXBpX3JlYWQiXSwidmVyc2lvbiI6MX0.sAczjQONFEjokXUv2D1oTrAR-TQ3n7J1hN8DMNiGq34"
-
+            "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIxYTJlOTk0MmVjMDQ5YWExNjU1Y2NjYTA1M2E5N2YzNCIsIm5iZiI6MTc0Nzg5NzQyOC42NjIwMDAyLCJzdWIiOiI2ODJlY2M1NGQ1MzFlNGI5NDE2ODQ2NGQiLCJzY29wZXMiOlsiYXBpX3JlYWQiXSwidmVyc2lvbiI6MX0.sAczjQONFEjokXUv2D1oTrAR-TQ3n7J1hN8DMNiGq34",
+            
         }
-        movie_name = movie_name.strip().lower()
         
         async with aiohttp.ClientSession() as session:
             
@@ -36,7 +44,7 @@ async def get_movie_info(movie_name: str) -> str:
                         
                         title: str = result.get('title', None)
                         
-                        if title and title.strip().lower() == movie_name:
+                        if title and clean_string(title) == clean_string(movie_name):
                             year = result.get('release_date', None)
                             if year:
                                 year = year.split('-')[0]

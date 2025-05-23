@@ -52,6 +52,10 @@ async def gpt_find_movie(event: Message) -> None:
             
             find = await chat_gpt_text(text, model=GPT_MODEL)
             
+            if not find:
+                await event.reply(MOVIE_NOT_FOUND)
+                return
+            
             with SessionLocal() as session:
                 movie = session.query(MovieInfoModel).filter_by(name=find.strip().lower()).first()
                 if movie:
