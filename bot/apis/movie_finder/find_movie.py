@@ -43,7 +43,7 @@ async def find_movie(media_dir: str) -> str | None:
                 
                 if data:
                     result = json.loads(data)
-                    return finded_movie(
+                    return await finded_movie(
                         name=result.get('name', None),
                         director=result.get('director', None),
                         actors=result.get('actors', None),
