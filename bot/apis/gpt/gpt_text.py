@@ -23,7 +23,7 @@ async def chat_gpt_text(text: str, model: str) -> str | None:
             )
 
             if content := completion.choices[0].message.content:
-                if content.strip() == GPT_NOT_FOUND:
+                if content and content.strip() == GPT_NOT_FOUND:
                     return None
                 return content
     

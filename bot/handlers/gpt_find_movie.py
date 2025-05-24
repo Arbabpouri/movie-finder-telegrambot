@@ -68,7 +68,7 @@ async def gpt_find_movie(event: Message) -> None:
                 
                     return
                         
-            await event.reply(await get_movie_info(find) if find else MOVIE_NOT_FOUND)
+            await event.reply(await get_movie_info(find))
             
             user.last_use = time() + 10
             session.commit()
