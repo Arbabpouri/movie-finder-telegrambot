@@ -51,26 +51,30 @@ async def gpt_find_movie(event: Message) -> None:
                 return None
             
             find = await chat_gpt_text(text, model=GPT_MODEL)
+            user.last_use = time() + 10
+            session.commit()
+            
+            print(find)
             
             if not find:
                 await event.reply(MOVIE_NOT_FOUND)
                 return
             
-            with SessionLocal() as session:
-                movie = session.query(MovieInfoModel).filter_by(name=find.strip().lower()).first()
-                if movie:
-                    await event.reply(await finded_movie(
-                            name=movie.name,
-                            year=movie.year,
-                            discription=movie.discription,
-                        )
+           
+            movie = session.query(MovieInfoModel).filter_by(name=find.strip().lower()).first()
+            
+            if movie:
+                await event.reply(await finded_movie(
+                        name=movie.name,
+                        year=movie.year,
+                        discription=movie.discription,
                     )
-                
-                    return
+                )
+            
+                return
                         
             await event.reply(await get_movie_info(find))
             
-            user.last_use = time() + 10
             session.commit()
             
     except Exception as e:
