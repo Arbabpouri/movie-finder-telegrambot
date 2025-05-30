@@ -31,7 +31,7 @@ async def get_insta_url(event: Message) -> None:
         url = str(event.message.message)
         media = None
         
-        wait_msg = await event.reply(PLEASE_WAIT)
+        wait_msg = None
         
         with SessionLocal() as session:
             
@@ -45,6 +45,8 @@ async def get_insta_url(event: Message) -> None:
                 await limit_message.delete()
                 await event.reply(LIMIT_FINISHED)
                 return
+            
+            wait_msg = await event.reply(PLEASE_WAIT)
             
             obj = session.query(MovieModel).filter_by(url=url).first()
             
@@ -82,7 +84,8 @@ async def get_insta_url(event: Message) -> None:
     
     finally:
         delete_step(event.sender_id)
-        await wait_msg.delete()
+        if wait_msg:
+            await wait_msg.delete()
         if media and media.MEDIAS and os.path.exists(media.MEDIAS[0]):
             os.remove(media.MEDIAS[0])
         raise StopPropagation
