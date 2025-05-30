@@ -53,9 +53,7 @@ async def gpt_find_movie(event: Message) -> None:
             find = await chat_gpt_text(text, model=GPT_MODEL)
             user.last_use = time() + 10
             session.commit()
-            
-            print(find)
-            
+                        
             if not find:
                 await event.reply(MOVIE_NOT_FOUND)
                 return
