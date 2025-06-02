@@ -11,6 +11,8 @@ from settings.config import DEFAULT_FILE_SIZE
 from settings.strings import LARGE_SIZE, PLEASE_WAIT, time_limit, LIMIT_FINISHED
 from settings.database import SessionLocal, UserModel
 from apis.movie_finder.find_movie import find_movie
+from apis.movie_finder.gemini import gemini
+from apis.movie_finder.movie_info import get_movie_info
 
 # endregion
 
@@ -48,7 +50,13 @@ async def get_media_for_find(event: Message) -> None:
             
             media = await client.download_media(event.message, file=r'download/video/')
             
-            find = await find_movie(media_dir=media)
+            find = await gemini(file_path=media)
+            
+            if find:
+                movie_info = await get_movie_info(movie_name=find)
+                find = movie_info if movie_info else find
+            else:
+                find = await find_movie(media_dir=media)
             
             await event.reply(find)
             

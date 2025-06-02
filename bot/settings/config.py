@@ -15,9 +15,7 @@ TEXT_MAX_LENGTH = 200
 
 GPT_MODEL = "gpt-4.1"
 GPT_MODEL_CHEAP = "gpt-4.1-nano"
-
 GPT_API_KEY = ""
-
 GPT_NOT_FOUND = "None"
 
 def gpt_prompt_find_movie(text: str) -> str:
@@ -36,3 +34,7 @@ Only 4 line not more . ONLY IN 4 LINe
 """
     )
     
+GEMINI_MODEL = "gemini-2.5-flash-preview-05-20"
+GEMINI_API_KEY = ""
+GEMINI_NOT_FOUND = "None"
+GEMINI_PROMPT = f"Movie name ? (Without extra only movie name) if cannot find say {GEMINI_NOT_FOUND}"
