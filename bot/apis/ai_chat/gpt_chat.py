@@ -1,7 +1,7 @@
 from openai import AsyncOpenAI
 from settings.config import GPT_API_KEY, gpt_prompt_find_movie, GPT_NOT_FOUND
 
-async def chat_gpt_text(text: str, model: str) -> str | None:
+async def chat_chat_gpt(text: str, model: str) -> str | None:
 
     try:
 

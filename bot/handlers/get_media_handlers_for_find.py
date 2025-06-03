@@ -7,12 +7,13 @@ from telethon.custom import Message
 from functions.filters_functions import filter_get_media_for_find
 from functions.step_functions import Parts, set_step, delete_step
 from settings.client import client
-from settings.config import DEFAULT_FILE_SIZE
-from settings.strings import LARGE_SIZE, PLEASE_WAIT, time_limit, LIMIT_FINISHED
+from settings.config import DEFAULT_FILE_SIZE, gemini_chat_prompt_movie_info
+from settings.strings import LARGE_SIZE, PLEASE_WAIT, time_limit, LIMIT_FINISHED, finded_movie
 from settings.database import SessionLocal, UserModel
 from apis.movie_finder.find_movie import find_movie
-from apis.movie_finder.gemini import gemini
+from apis.movie_finder.gemini import gemini_find_movie
 from apis.movie_finder.movie_info import get_movie_info
+from apis.ai_chat.gemini_chat import chat_gemini
 
 # endregion
 
@@ -20,7 +21,7 @@ from apis.movie_finder.movie_info import get_movie_info
 # region NewMessage Handlers
 
 # NewMessage handler, get instagram url
-@client.on(event=NewMessage(func=filter_get_media_for_find))
+@client.on(event=NewMessage(func=filter_get_media_for_find, incoming=True))
 async def get_media_for_find(event: Message) -> None:
     
     try:
@@ -28,6 +29,7 @@ async def get_media_for_find(event: Message) -> None:
         set_step(event.sender_id, Parts.FIND_MOVIE)
         wait_msg = None
         size_mb = event.file.size / 1024 / 1024 # byte to Mb
+        media = None
         
         with SessionLocal() as session:
             user = session.query(UserModel).filter_by(user_id=event.sender_id).first()
@@ -50,11 +52,15 @@ async def get_media_for_find(event: Message) -> None:
             
             media = await client.download_media(event.message, file=r'download/video/')
             
-            find = await gemini(file_path=media)
-            
-            if find:
-                movie_info = await get_movie_info(movie_name=find)
-                find = movie_info if movie_info else find
+            movie_name = await gemini_find_movie(file_path=media)
+            find = None
+
+            if movie_name:
+                movie_info = await chat_gemini(text=gemini_chat_prompt_movie_info(movie_name))
+                if movie_info:
+                    find = await finded_movie(name=movie_name, discription=movie_info)
+                else:
+                    find = await get_movie_info(movie_name=movie_name)
             else:
                 find = await find_movie(media_dir=media)
             

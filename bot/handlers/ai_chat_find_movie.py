@@ -10,8 +10,16 @@ from functions.step_functions import Parts, set_step, delete_step
 from settings.client import client
 from settings.strings import PLEASE_WAIT, time_limit, LIMIT_FINISHED, TEXT_IS_LONG, MOVIE_NOT_FOUND, finded_movie
 from settings.database import SessionLocal, UserModel, MovieInfoModel
-from settings.config import TEXT_MAX_LENGTH, GPT_MODEL
-from apis.gpt.gpt_text import chat_gpt_text
+from settings.config import (
+    TEXT_MAX_LENGTH,
+    GPT_MODEL,
+    gpt_prompt_movie_info,
+    gemini_chat_prompt_movie_info,
+    gpt_prompt_find_movie,
+    gemini_chat_prompt_find_movie
+)
+from apis.ai_chat.gpt_chat import chat_chat_gpt
+from apis.ai_chat.gemini_chat import chat_gemini
 from apis.movie_finder.movie_info import get_movie_info
 
 # endregion
@@ -21,7 +29,7 @@ from apis.movie_finder.movie_info import get_movie_info
 
 # NewMessage handler, get instagram url
 @client.on(event=NewMessage(pattern=r".*", func=filter_user_move))
-async def gpt_find_movie(event: Message) -> None:
+async def ai_chat_find_movie(event: Message) -> None:
     
     try:
         
@@ -50,14 +58,16 @@ async def gpt_find_movie(event: Message) -> None:
                 await event.reply(TEXT_IS_LONG)
                 return None
             
-            find = await chat_gpt_text(text, model=GPT_MODEL)
             user.last_use = time() + 10
             session.commit()
+            
+            find = await chat_gemini(gemini_chat_prompt_find_movie(text=text))
                         
             if not find:
-                await event.reply(MOVIE_NOT_FOUND)
-                return
-            
+                find = await chat_chat_gpt(gpt_prompt_find_movie(text=text), model=GPT_MODEL)
+                if not find:
+                    await event.reply(MOVIE_NOT_FOUND)
+                    return
            
             movie = session.query(MovieInfoModel).filter_by(name=find.strip().lower()).first()
             
@@ -70,8 +80,15 @@ async def gpt_find_movie(event: Message) -> None:
                 )
             
                 return
-                        
-            await event.reply(await get_movie_info(find))
+            
+            movie_info = await finded_movie(name=find, discription=await chat_gemini(text=gemini_chat_prompt_movie_info(movie_name=find)))
+            
+            if not movie_info:
+                movie_info = await finded_movie(name=find, discription=await chat_chat_gpt(text=gpt_prompt_movie_info(movie_name=find), model=GPT_MODEL))
+            if not movie_info:
+                movie_info = await get_movie_info(movie_name=find)
+            
+            await event.reply(movie_info)
             
             session.commit()
             

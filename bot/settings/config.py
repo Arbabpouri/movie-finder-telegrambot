@@ -37,4 +37,21 @@ Only 4 line not more . ONLY IN 4 LINe
 GEMINI_MODEL = "gemini-2.5-flash-preview-05-20"
 GEMINI_API_KEY = ""
 GEMINI_NOT_FOUND = "None"
-GEMINI_PROMPT = f"Movie name ? (Without extra only movie name) if cannot find say {GEMINI_NOT_FOUND}"
+GEMINI_PROMPT_FIND_MOVIE_WITH_VIDEO = f"I will send a Video or image, Only say the movie name(only the name, without anything extra )if you cannot find the movie just say {GEMINI_NOT_FOUND} (without anything extra)"
+def gemini_chat_prompt_find_movie(text: str) -> str:
+    return (
+f"""
+I will send you input if you identify the movie or anime only say the name (Without extra, only the name), the input can be the plot or movie name ،‌ if cannot find only say "None"
+You Have to only answer with the movie name without anything extra
+input : {text}
+"""
+    )
+    
+def gemini_chat_prompt_movie_info(movie_name: str) -> str:
+    return (
+f"""
+I will send you a movie name or anime name, I want to say about around 3/4 lines (not more) in Persian ( don't say the movie name again) if cannot find only say "None"
+name: {movie_name}
+"""
+    )
+    

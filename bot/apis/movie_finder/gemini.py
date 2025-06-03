@@ -2,13 +2,13 @@
 
 import time
 from google import genai
-from settings.config import GEMINI_API_KEY, GEMINI_MODEL, GEMINI_PROMPT, GEMINI_NOT_FOUND
+from settings.config import GEMINI_API_KEY, GEMINI_MODEL, GEMINI_PROMPT_FIND_MOVIE_WITH_VIDEO, GEMINI_NOT_FOUND
 
 # endregion
 
 client = genai.Client(api_key=GEMINI_API_KEY)
 
-async def gemini(file_path: str) -> str | None:
+async def gemini_find_movie(file_path: str) -> str | None:
     
     try:
     
@@ -16,19 +16,19 @@ async def gemini(file_path: str) -> str | None:
 
         file_id = upload_response.name
         
-        for i in range(10):
+        for i in range(15):
             file_info = client.files.get(name=file_id)
             if file_info.state == "ACTIVE":
-                print(file_info.state)
                 break
             time.sleep(2)
+        else:
+            return None
 
         response = client.models.generate_content(
             model=GEMINI_MODEL, 
-            contents=[file_info, GEMINI_PROMPT]
+            contents=[file_info, GEMINI_PROMPT_FIND_MOVIE_WITH_VIDEO]
         )
-        
-        return response if response != GEMINI_NOT_FOUND else None
+        return response.text if response.text != GEMINI_NOT_FOUND else None
     except Exception as e:
         print(f"Error in Gemini API: {e}")
         return None
