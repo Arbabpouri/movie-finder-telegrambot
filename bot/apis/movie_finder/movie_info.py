@@ -5,13 +5,10 @@ from settings.config import GPT_MODEL_CHEAP, gpt_prompt_movie_info, gemini_chat_
 from settings.database import SessionLocal, MovieInfoModel
 from apis.ai_chat.gpt_chat import chat_chat_gpt
 from apis.ai_chat.gemini_chat import chat_gemini
+from functions.tools import clean_string
 
 
 
-def clean_string(input_str):
-    pattern = r'[^\u0600-\u06FF\uFB8A\u067E\u0686\u06AF\u200C\u200Fa-zA-Z0-9]'
-    cleaned_str = re.sub(pattern, '', input_str)
-    return cleaned_str.lower().strip()
 
 
 async def get_movie_info(movie_name: str) -> str:

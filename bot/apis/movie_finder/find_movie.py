@@ -53,7 +53,7 @@ async def find_movie(media_dir: str) -> str | None:
                         # country=result.get('country', None),
                         # genre=result.get('genre', None)
                         discription=await chat_gemini(text=gemini_chat_prompt_movie_info(result.get('name', None))),
-                    )
+                    ) + ".."
                 
 
     except Exception as e:

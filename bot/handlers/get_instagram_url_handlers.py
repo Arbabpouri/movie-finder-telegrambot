@@ -9,9 +9,10 @@ from telethon.types import PeerChannel, MessageMediaDocument
 from buttons.inline_buttons import InlineButtons
 from functions.filters_functions import filter_user_move
 from functions.step_functions import Parts, set_step, delete_step
+from functions.tools import clean_string
 from settings.client import client
 from settings.strings import MEDIA_NOT_FOUND, PLEASE_WAIT, time_limit, LIMIT_FINISHED, LARGE_SIZE, finded_movie
-from settings.database import SessionLocal, MovieModel, UserModel
+from settings.database import SessionLocal, MovieModel, UserModel, MovieInfoModel
 from settings.config import MEDIA_CHANNEL, DEFAULT_FILE_SIZE, gemini_chat_prompt_movie_info
 from apis.downloaders.instagram import instagram_client
 from apis.movie_finder.find_movie import find_movie
@@ -74,12 +75,23 @@ async def get_insta_url(event: Message) -> None:
             find = None
             
             if movie_name:
-                movie_info = await chat_gemini(text=gemini_chat_prompt_movie_info(movie_name))
-                if movie_info:
-                    find = await finded_movie(name=movie_name, discription=movie_info)
+                
+                movie = session.query(MovieInfoModel).filter_by(name=clean_string(movie_name)).first()
+                if movie:
+                    find = await finded_movie(name=movie_name, discription=movie.discription)
+                
                 else:
-                    find = await get_movie_info(movie_name=movie_name)
+                
+                    movie_info = await chat_gemini(text=gemini_chat_prompt_movie_info(movie_name))
+                    if movie_info:
+                        movie_model = MovieInfoModel(name=clean_string(movie_name), discription=movie_info)
+                        find = await finded_movie(name=movie_name, discription=movie_info)
+                        session.add(movie_model)
+                    else:
+                        find = await get_movie_info(movie_name=movie_name)
+            
             else:
+                
                 find = await find_movie(media_dir=media)
             
             msg_saved = await client.send_file(PeerChannel(MEDIA_CHANNEL), file=media, caption=find)
@@ -153,11 +165,17 @@ async def check_agien_movie(event: CallbackQuery.Event) -> None:
                 find = None
                 
                 if movie_name:
-                    movie_info = await chat_gemini(text=gemini_chat_prompt_movie_info(movie_name))
-                    if movie_info:
-                        find = await finded_movie(name=movie_name, discription=movie_info)
+                    movie = session.query(MovieInfoModel).filter_by(name=clean_string(movie_name)).first()
+                    if movie:
+                        find = await finded_movie(name=movie_name, discription=movie.discription)
                     else:
-                        find = await get_movie_info(movie_name=movie_name)
+                        movie_info = await chat_gemini(text=gemini_chat_prompt_movie_info(movie_name))
+                        if movie_info:
+                            find = await finded_movie(name=movie_name, discription=movie_info)
+                            movie_model = MovieInfoModel(name=clean_string(movie_name), discription=movie_info)
+                            session.add(movie_model)
+                        else:
+                            find = await get_movie_info(movie_name=movie_name)
                 else:
                     find = await find_movie(media_dir=media)
                 
