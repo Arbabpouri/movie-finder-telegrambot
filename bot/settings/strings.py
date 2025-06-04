@@ -2,7 +2,7 @@ from googletrans import Translator
 from typing import Iterable, Optional
 from models.channel_model import ChannelModel
 from models.user_model import UserModel
-from settings.config import DEFAULT_FILE_SIZE
+from settings.config import DEFAULT_FILE_SIZE, BOT_USERNAME
 
 # region functions
 
@@ -27,6 +27,8 @@ async def finded_movie(name: str | None = None, director: str | None = None, act
         t = await translate_to(discription)
         
         text += f"\n📜 توضیحات : {t if t else discription}\n\n"
+        
+    text += f"@{BOT_USERNAME}"
         
     return text
 
