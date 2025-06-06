@@ -163,6 +163,7 @@ async def check_agien_movie(event: CallbackQuery.Event) -> None:
                 
                 movie_name = await gemini_find_movie(file_path=media)                
                 find = None
+                movie = None
                 
                 if movie_name:
                     movie = session.query(MovieInfoModel).filter_by(name=clean_string(movie_name)).first()
@@ -172,8 +173,8 @@ async def check_agien_movie(event: CallbackQuery.Event) -> None:
                         movie_info = await chat_gemini(text=gemini_chat_prompt_movie_info(movie_name))
                         if movie_info:
                             find = await finded_movie(name=movie_name, discription=movie_info)
-                            movie_model = MovieInfoModel(name=clean_string(movie_name), discription=movie_info)
-                            session.add(movie_model)
+                            movie = MovieInfoModel(name=clean_string(movie_name), discription=movie_info)
+                            session.add(movie)
                         else:
                             find = await get_movie_info(movie_name=movie_name)
                 else:
@@ -181,8 +182,9 @@ async def check_agien_movie(event: CallbackQuery.Event) -> None:
                 
                 if find:
                     msg_saved = await client.send_file(PeerChannel(MEDIA_CHANNEL), message, caption=find)
-                    movie.msg_id = msg_saved.id
                     await client.send_message(event.chat_id, msg_saved, buttons=InlineButtons.check_movie(msg_saved.id))
+                    if movie:
+                        movie.msg_id = msg_saved.id
                 else:
                     await event.reply(MEDIA_NOT_FOUND)
                 
