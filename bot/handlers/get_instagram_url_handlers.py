@@ -10,11 +10,12 @@ from buttons.inline_buttons import InlineButtons
 from functions.filters_functions import filter_user_move
 from functions.step_functions import Parts, set_step, delete_step
 from functions.tools import clean_string
+from functions.find_algoritms import find_movie_with_media, find_movie_with_caption_hashtag
 from settings.client import client
 from settings.strings import MEDIA_NOT_FOUND, PLEASE_WAIT, time_limit, LIMIT_FINISHED, LARGE_SIZE, finded_movie
 from settings.database import SessionLocal, MovieModel, UserModel, MovieInfoModel
 from settings.config import MEDIA_CHANNEL, DEFAULT_FILE_SIZE, gemini_chat_prompt_movie_info
-from apis.downloaders.instagram import instagram_client
+from apis.downloaders.instagram import InstagramOrginal
 from apis.movie_finder.find_movie import find_movie
 from apis.movie_finder.gemini import gemini_find_movie
 from apis.ai_chat.gemini_chat import chat_gemini
@@ -63,49 +64,41 @@ async def get_insta_url(event: Message) -> None:
                 
                 session.delete(obj)
                 session.commit()
-                        
-            media = await instagram_client(url)
             
-            if not media.MEDIAS:
+            insta = InstagramOrginal(url=url)
+            post = await insta.get_post()
+            
+            if not post:
                 await event.reply(MEDIA_NOT_FOUND)
                 return
-            media = media.MEDIAS[0]
             
-            movie_name = await gemini_find_movie(file_path=media)
-            find = None
+            caption = await insta.get_caption()
+            movie_info = None
+            if caption:
+                hashtags = await insta.get_hashtags()
+                movie_info = await find_movie_with_caption_hashtag(caption=caption, hashtags=hashtags)
+
+            media = await insta.download_post()
             
-            if movie_name:
-                
-                movie = session.query(MovieInfoModel).filter_by(name=clean_string(movie_name)).first()
-                if movie:
-                    find = await finded_movie(name=movie_name, discription=movie.discription)
-                
-                else:
-                
-                    movie_info = await chat_gemini(text=gemini_chat_prompt_movie_info(movie_name))
-                    if movie_info:
-                        movie_model = MovieInfoModel(name=clean_string(movie_name), discription=movie_info)
-                        find = await finded_movie(name=movie_name, discription=movie_info)
-                        session.add(movie_model)
-                    else:
-                        find = await get_movie_info(movie_name=movie_name)
-            
+            if not media:
+                await event.reply(movie_info if movie_info else MEDIA_NOT_FOUND)
             else:
                 
-                find = await find_movie(media_dir=media)
-            
-            msg_saved = await client.send_file(PeerChannel(MEDIA_CHANNEL), file=media, caption=find)
-            obj = MovieModel(url=url, msg_id=msg_saved.id)
-            session.add(obj)
-            user.last_use = time() + 10
-            session.commit()
-            await client.send_message(event.chat_id, msg_saved, buttons=InlineButtons.check_movie(obj.id))
+                if not movie_info:
+                    movie_info = await find_movie_with_media(media=media)
+                    if not movie_info:
+                        await event.reply(MEDIA_NOT_FOUND)
+                        return
 
-            session.add(obj)
-            session.commit()
+                msg_saved = await client.send_file(PeerChannel(MEDIA_CHANNEL), file=media, caption=movie_info)
+                obj = MovieModel(url=url, msg_id=msg_saved.id)
+                await client.send_message(event.chat_id, msg_saved, buttons=InlineButtons.check_movie(obj.id))            
+                session.add(obj)
+                user.last_use = time() + 10
+                session.commit()
     
     except Exception as e:
-        print("error in get_insta_url", e)
+        print("error in get_insta_url handler : ", e)
     
     finally:
         delete_step(event.sender_id)
