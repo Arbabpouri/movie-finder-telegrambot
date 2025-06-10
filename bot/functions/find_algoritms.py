@@ -1,5 +1,6 @@
 # region imports
 
+import os
 from apis.ai_chat.gemini_chat import chat_gemini
 from apis.ai_chat.gpt_chat import chat_chat_gpt
 from apis.movie_finder.find_movie import find_movie
@@ -8,6 +9,7 @@ from apis.movie_finder.movie_info import get_movie_info
 from settings.database import MovieInfoModel, SessionLocal
 from settings.strings import finded_movie
 from functions.tools import clean_string
+from functions.speed_up_video import video_speed_up
 from settings.config import (
     BAD_CAPTION,
     GPT_MODEL,
@@ -74,7 +76,12 @@ async def find_movie_with_about(text: str) -> str | None:
 async def find_movie_with_media(media: str) -> str | None:
     try:
         
-        movie_name = await gemini_find_movie(file_path=media)
+        speed_up_media = await video_speed_up(video_in_path=media)
+        
+        if not speed_up_media:
+            return None
+        
+        movie_name = await gemini_find_movie(file_path=speed_up_media)
 
         if movie_name:
             return await find_movie_info_with_name(movie_name=movie_name)
@@ -84,6 +91,11 @@ async def find_movie_with_media(media: str) -> str | None:
     except Exception as e:
         print(e)
         return None
+    
+    finally:
+        
+        if speed_up_media and os.path.exists(speed_up_media):
+            os.remove(speed_up_media)
 
 
 async def find_movie_with_caption_hashtag(caption: str, hashtags: list[str] | None) -> str | None:

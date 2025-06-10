@@ -1,0 +1,61 @@
+# region imports
+
+import os
+import warnings
+from moviepy import VideoFileClip
+from shortuuid import uuid
+from settings.config import MEDIA_PATH
+
+
+warnings.simplefilter("ignore", UserWarning)
+
+# endregion
+
+
+
+# region fuctions
+
+
+async def video_speed_up(video_in_path: str) -> str | None:
+    
+    try:
+        
+        video_out_path = None
+        
+        if not video_in_path.endswith((".mp4", ".mkv")) or not os.path.exists(video_in_path):
+            return None
+        
+        with VideoFileClip(video_in_path) as in_clip:
+            video_time = in_clip.duration
+            factor = 1
+            if 0 < video_time <= 35:
+                factor = video_time / 9
+            
+            elif 35 < video_time <= 60:
+                factor = video_time / 9
+            
+            elif 60 < video_time <= 90:
+                factor = video_time / 15
+                
+            else:
+                return None
+                
+            in_clip.fps *= factor
+            in_clip.duration /= factor
+            video_out_path = fr"{MEDIA_PATH}/{uuid()}.mp4"
+            in_clip.write_videofile(video_out_path, preset="ultrafast", threads=10, codec="libx264", audio=False)
+            return video_out_path
+    
+    except Exception as e:
+        
+        if video_out_path and os.path.exists(video_out_path):
+            os.remove(video_out_path)
+            
+        print(e)
+        return video_in_path
+
+
+# endregion
+
+
+
