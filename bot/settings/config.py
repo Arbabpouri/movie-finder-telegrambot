@@ -14,6 +14,12 @@ MEDIA_CHANNEL = 2552559419
 DEFAULT_FILE_SIZE = 20  # Mb
 TEXT_MAX_LENGTH = 200
 
+INSTAGRAM_USERNAME = ""
+INSTAGRAM_PASSWORD = ""
+PROXYS = {
+    
+}
+
 BAD_CAPTION = (
     "The Turk",
     "Bmw",
@@ -82,3 +88,4 @@ def gemini_chat_prompt_find_movie_with_caption(text: str) -> str:
     )
 
 # endregion
+

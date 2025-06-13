@@ -82,8 +82,7 @@ async def get_insta_url(event: Message) -> None:
                 if not movie_info:
                     movie_info = await find_movie_with_media(media=media)
                     if not movie_info:
-                        await event.reply(MEDIA_NOT_FOUND)
-                        return
+                        movie_info = MEDIA_NOT_FOUND
 
                 msg_saved = await client.send_file(PeerChannel(MEDIA_CHANNEL), file=media, caption=movie_info)
                 obj = MovieModel(url=url, msg_id=msg_saved.id)
