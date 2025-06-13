@@ -93,7 +93,7 @@ class InstagramOrginal:
                 return None
             
             media_address = fr"{MEDIA_PATH}/{post.shortcode}.{'mp4' if post.is_video else 'jpg'}"
-            return [media_address]
+            return media_address
         
         except Exception as e:
             print("Error in Instagram client:", e)
