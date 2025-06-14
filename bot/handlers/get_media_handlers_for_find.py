@@ -8,6 +8,7 @@ from telethon.custom import Message
 from functions.filters_functions import filter_get_media_for_find
 from functions.step_functions import Parts, set_step, delete_step
 from functions.find_algoritms import find_movie_with_media
+from functions.speed_up_video import video_speed_up
 from settings.client import client
 from settings.config import DEFAULT_FILE_SIZE, MEDIA_PATH
 from settings.strings import LARGE_SIZE, PLEASE_WAIT, time_limit, LIMIT_FINISHED, MOVIE_NOT_FOUND
@@ -28,6 +29,7 @@ async def get_media_for_find(event: Message) -> None:
         wait_msg = None
         size_mb = event.file.size / 1024 / 1024 # byte to Mb
         media = None
+        find = None
         
         with SessionLocal() as session:
             user = session.query(UserModel).filter_by(user_id=event.sender_id).first()
@@ -49,9 +51,14 @@ async def get_media_for_find(event: Message) -> None:
                 return
             
             media = await client.download_media(event.message, file=MEDIA_PATH)
-            speed_up_media = ...
-            find = await find_movie_with_media(media=media)
+            speed_up_media = video_speed_up(video_in_path=media)
+            if speed_up_media:
+                find = await find_movie_with_media(media=speed_up_media)
+            else:
+                find = await find_movie_with_media(media=media)
+                
             await event.reply(find if find else MOVIE_NOT_FOUND)
+                
             
             user.last_use = time() + 10
             session.commit()
