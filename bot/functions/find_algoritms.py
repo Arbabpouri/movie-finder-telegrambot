@@ -98,7 +98,7 @@ async def find_movie_with_media(media: str) -> str | None:
             os.remove(speed_up_media)
 
 
-async def find_movie_with_caption_hashtag(caption: str, hashtags: list[str] | None) -> str | None:
+async def find_movie_with_caption_hashtag(caption: str, hashtags: list[str] | None = None) -> str | None:
     try:
         
         if caption.startswith(BAD_CAPTION):

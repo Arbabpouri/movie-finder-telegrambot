@@ -19,6 +19,7 @@ INSTAGRAM_PASSWORD = ""
 PROXYS = {
     
 }
+INSTAGRAMV1_API_KEY = ""
 
 BAD_CAPTION = (
     "The Turk",
@@ -88,4 +89,3 @@ def gemini_chat_prompt_find_movie_with_caption(text: str) -> str:
     )
 
 # endregion
-

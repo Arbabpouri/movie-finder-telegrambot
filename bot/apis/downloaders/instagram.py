@@ -1,41 +1,10 @@
 import os
+import aiohttp
+import httpx
 import instaloader
 from instaloader import Post
-from settings.config import MEDIA_PATH, INSTAGRAM_USERNAME, INSTAGRAM_PASSWORD, PROXYS
-
-
-insta_client = instaloader.Instaloader(
-    download_video_thumbnails=False,
-    download_geotags=False,
-    save_metadata=False,
-    download_comments=False,
-    post_metadata_txt_pattern="",
-    filename_pattern="{shortcode}",
-    user_agent="Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Mobile Safari/537.36",
-    quiet=True,
-    sleep=True,
-    request_timeout=60,
-    max_connection_attempts=1
-    
-)
-
-if PROXYS:
-    insta_client.context._session.proxies.update(PROXYS)
-    insta_client.context._session.verify = False
-
-
-if os.path.exists(fr"{INSTAGRAM_USERNAME}.session"):
-
-    insta_client.load_session_from_file(username=INSTAGRAM_USERNAME, filename=fr"{INSTAGRAM_USERNAME}.session")
-
-else:
-    try:
-        insta_client.login(user=INSTAGRAM_USERNAME, passwd=INSTAGRAM_PASSWORD)
-        insta_client.save_session_to_file(filename=fr"{INSTAGRAM_USERNAME}.session")
-    
-    except Exception as e:
-        print("error in login to instagram acc :", e)
-        exit(1)
+from urllib import parse
+from settings.config import MEDIA_PATH, INSTAGRAM_USERNAME, INSTAGRAM_PASSWORD, PROXYS, INSTAGRAMV1_API_KEY
     
 
 class InstagramOrginal:
@@ -44,8 +13,41 @@ class InstagramOrginal:
         self.url = url
         self.shortcode = self.url.split('/')[-2]
         self.__post = None
-        self.__insta_client: instaloader.Instaloader = insta_client
-        self.__context: instaloader.InstaloaderContext = self.__insta_client.context
+        
+        self.__insta_client: instaloader.Instaloader = instaloader.Instaloader(
+        download_video_thumbnails=False,
+        download_geotags=False,
+        save_metadata=False,
+        download_comments=False,
+        post_metadata_txt_pattern="",
+        filename_pattern="{shortcode}",
+        user_agent="Mozilla/5.0 (Linux; Android 6.0; Nexus 5 Build/MRA58N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Mobile Safari/537.36",
+        quiet=True,
+        sleep=True,
+        request_timeout=60,
+        max_connection_attempts=1
+        
+    )
+
+        if PROXYS:
+            self.__insta_client.context._session.proxies.update(PROXYS)
+            self.__insta_client.context._session.verify = False
+
+
+        if os.path.exists(fr"{INSTAGRAM_USERNAME}.session"):
+
+            self.__insta_client.load_session_from_file(username=INSTAGRAM_USERNAME, filename=fr"{INSTAGRAM_USERNAME}.session")
+
+        else:
+            try:
+                self.__insta_client.login(user=INSTAGRAM_USERNAME, passwd=INSTAGRAM_PASSWORD)
+                self.__insta_client.save_session_to_file(filename=fr"{INSTAGRAM_USERNAME}.session")
+            
+            except Exception as e:
+                print("error in login to instagram acc :", e)
+                exit(1)
+        
+        self.__context: instaloader.InstaloaderContext = self.__self.__insta_client.context
     
     
     async def get_post(self) -> Post | None:
@@ -87,7 +89,7 @@ class InstagramOrginal:
                     }
                 )
                 
-            media = self.__insta_client.download_post(post, target=MEDIA_PATH)
+            media = self.__self.__insta_client.download_post(post, target=MEDIA_PATH)
             
             if not media:
                 return None
@@ -122,3 +124,90 @@ class InstagramOrginal:
         except:
             
             return None
+
+
+
+class InstagramV1:
+    
+    def __init__(self, url: str) -> None:
+        
+        self.url = url
+        self.shortcode = self.url.split('/')[-2]
+        self.__API_URL__ = f"https://api.one-api.ir/instagram/v1/post/?shortcode={self.shortcode}"
+        self.__HEADERS__ = {
+            "one-api-token": INSTAGRAMV1_API_KEY
+        }
+        self.___DOWNLOAD_HEADERS__ = {
+        }
+        self.__post = None
+        
+        
+    async def get_posts(self) -> dict | None:
+        
+        try:
+            
+            timeout = aiohttp.ClientTimeout(total=20)
+            async with aiohttp.ClientSession(timeout=timeout) as session:
+                async with session.get(url=self.__API_URL__, headers=self.__HEADERS__) as post:
+                    if post.status != 200:
+                        return None
+                    self.__post = await post.json()
+                    
+                    if self.__post and self.__post.get('status', None) == 200:
+                        self.__post = self.__post.get("result", None)
+                        if self.__post:
+                            return self.__post
+                    return None
+        
+        except Exception as e:
+            print("error in InstagramV1.get_posts method : ", e)
+            return None
+    
+    
+    async def download_post(self) -> str | None:
+        
+        try:
+            
+            if not self.__post:
+                return None
+            
+            medias = self.__post.get("media", None)
+            if not medias:
+                return None
+            
+            media: dict = medias[0]
+            
+            media_url = media.get("url", None)
+            media_type = media.get("type", None)
+            if not media_url or not media_type:
+                return None
+            
+            self.___DOWNLOAD_HEADERS__["Host"] = parse.urlparse(media_url).netloc
+            async with httpx.AsyncClient(follow_redirects=True) as session:
+                media_downloaded = await session.get(url=media_url, headers=self.___DOWNLOAD_HEADERS__)
+                print(media_downloaded.status_code)
+                
+                if media_downloaded.status_code != 200:
+                    return None
+                
+                media_path = f"{MEDIA_PATH}/{self.shortcode}.{'mp4' if media_type == 'video' else 'jpg'}"
+                with open(media_path, "wb") as media_file:
+                    media_file.write(media_downloaded.content)
+                
+                return media_path
+        
+        except Exception as e:
+            print("error in InstagramV1.download_post method : ", e)
+    
+    
+    async def get_caption(self) -> str | None:
+        
+        try:
+            
+            return self.__post.get("caption", None) if self.__post else None
+        
+        except Exception as e:
+            print("error in InstagramV1.get_caption method : ", e)
+            return None
+        
+

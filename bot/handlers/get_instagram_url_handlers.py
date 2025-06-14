@@ -10,7 +10,7 @@ from buttons.inline_buttons import InlineButtons
 from functions.filters_functions import filter_user_move
 from functions.step_functions import Parts, set_step, delete_step
 from functions.find_algoritms import find_movie_with_media, find_movie_with_caption_hashtag
-from apis.downloaders.instagram import InstagramOrginal
+from apis.downloaders.instagram import InstagramOrginal, InstagramV1
 from settings.client import client
 from settings.strings import MEDIA_NOT_FOUND, PLEASE_WAIT, time_limit, LIMIT_FINISHED, LARGE_SIZE
 from settings.database import SessionLocal, MovieModel, UserModel
@@ -60,8 +60,8 @@ async def get_insta_url(event: Message) -> None:
                 session.delete(obj)
                 session.commit()
             
-            insta = InstagramOrginal(url=url)
-            post = await insta.get_post()
+            insta = InstagramV1(url=url)
+            post = await insta.get_posts()
             
             if not post:
                 await event.reply(MEDIA_NOT_FOUND)
@@ -70,9 +70,8 @@ async def get_insta_url(event: Message) -> None:
             caption = await insta.get_caption()
             movie_info = None
             if caption:
-                hashtags = await insta.get_hashtags()
-                movie_info = await find_movie_with_caption_hashtag(caption=caption, hashtags=hashtags)
-
+                movie_info = await find_movie_with_caption_hashtag(caption=caption)
+            
             media = await insta.download_post()
             
             if not media:
