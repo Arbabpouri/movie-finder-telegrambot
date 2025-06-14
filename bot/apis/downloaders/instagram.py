@@ -185,7 +185,6 @@ class InstagramV1:
             self.___DOWNLOAD_HEADERS__["Host"] = parse.urlparse(media_url).netloc
             async with httpx.AsyncClient(follow_redirects=True) as session:
                 media_downloaded = await session.get(url=media_url, headers=self.___DOWNLOAD_HEADERS__)
-                print(media_downloaded.status_code)
                 
                 if media_downloaded.status_code != 200:
                     return None
