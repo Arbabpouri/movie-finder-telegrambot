@@ -85,10 +85,10 @@ async def get_insta_url(event: Message) -> None:
 
                 msg_saved = await client.send_file(PeerChannel(MEDIA_CHANNEL), file=media, caption=movie_info)
                 obj = MovieModel(url=url, msg_id=msg_saved.id)
-                await client.send_message(event.chat_id, msg_saved, buttons=InlineButtons.check_movie(obj.id))            
                 session.add(obj)
                 user.last_use = time() + 10
                 session.commit()
+                await client.send_message(event.chat_id, msg_saved, buttons=InlineButtons.check_movie(obj.id))   
     
     except Exception as e:
         print("error in get_insta_url handler : ", e)
@@ -142,7 +142,9 @@ async def check_agien_movie(event: CallbackQuery.Event) -> None:
             
             if isinstance(message.media, MessageMediaDocument) and message.media.video:
                 
-                movie_id = int(str(event.data.decode()).split("_")[-1])
+                movie_id: str = str(event.data.decode()).split("_")[-1]
+                movie_id = int(movie_id) if movie_id.isnumeric() else None
+                print(movie_id)
                 
                 movie = session.query(MovieModel).filter_by(id=movie_id).first()
                 media = await client.download_media(message.media, file=MEDIA_PATH)
