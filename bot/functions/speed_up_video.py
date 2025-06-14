@@ -22,8 +22,8 @@ async def video_speed_up(video_in_path: str) -> str | None:
         
         video_out_path = None
         
-        if not video_in_path.endswith((".mp4", ".mkv")) or not os.path.exists(video_in_path):
-            return None
+        if not video_in_path.endswith((".mp4", ".mkv")):
+            return video_in_path
         
         with VideoFileClip(video_in_path) as in_clip:
             video_time = in_clip.duration
