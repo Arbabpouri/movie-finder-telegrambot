@@ -53,7 +53,7 @@ async def check_user_text(event: Message) -> None:
             raise StopPropagation
         
         if text.startswith(Commands.START):
-            await event.respond(START_MENU)
+            await client.send_message(event.chat_id, START_MENU, link_preview=False)
             delete_step(event.sender_id)
             raise StopPropagation
             
