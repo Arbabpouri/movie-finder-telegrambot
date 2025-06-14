@@ -51,7 +51,7 @@ async def get_media_for_find(event: Message) -> None:
                 return
             
             media = await client.download_media(event.message, file=MEDIA_PATH)
-            speed_up_media = video_speed_up(video_in_path=media)
+            speed_up_media = await video_speed_up(video_in_path=media)
             if speed_up_media:
                 find = await find_movie_with_media(media=speed_up_media)
             else:
