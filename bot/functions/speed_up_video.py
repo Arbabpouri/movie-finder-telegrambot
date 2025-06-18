@@ -26,6 +26,7 @@ async def video_speed_up(video_in_path: str) -> str | None:
             return video_in_path
         
         with VideoFileClip(video_in_path) as in_clip:
+            
             video_time = in_clip.duration
             factor = 1
             if 0 < video_time <= 35:
