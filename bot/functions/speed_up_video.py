@@ -40,8 +40,7 @@ async def video_speed_up(video_in_path: str) -> str | None:
             else:
                 return None
                 
-            in_clip.fps *= factor
-            in_clip.duration /= factor
+            in_clip = in_clip.with_speed_scaled(factor=factor)
             video_out_path = fr"{MEDIA_PATH}/{uuid()}.mp4"
             in_clip.write_videofile(video_out_path, preset="ultrafast", threads=10, codec="libx264", audio=False, logger=None)
             return video_out_path
@@ -56,6 +55,3 @@ async def video_speed_up(video_in_path: str) -> str | None:
 
 
 # endregion
-
-
-
