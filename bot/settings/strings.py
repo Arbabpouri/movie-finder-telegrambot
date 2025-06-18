@@ -2,7 +2,7 @@ from googletrans import Translator
 from typing import Iterable, Optional
 from models.channel_model import ChannelModel
 from models.user_model import UserModel
-from settings.config import DEFAULT_FILE_SIZE, BOT_USERNAME
+from settings.config import DEFAULT_FILE_SIZE, BOT_USERNAME , TEXT_MAX_LENGTH
 
 # region functions
 
@@ -82,7 +82,17 @@ def user_info(user: UserModel) -> str:
 
 # region variable
 
-START_MENU = "🔹 سلام به ربات خوش اومدی, از منوی زیر انتخاب کن :"
+START_MENU = """سلام 👋🏻 
+من بهت کمک میکنم هر فیلمی که دنبالشی رو پیدا کنی 🎞 ، فقط بهم یکی از اینارو بفرست :
+
+لینک ریلز اینستا 📎
+هرچی که از فیلم یادته 👁‍🗨
+یه ویدیو یا ادیت 🖥
+یه عکس 📸
+
+دفترچه راهنما ربات 👇🏻
+https://t.me/WhatsMyMovie/9"""
+
 ADMIN_PANEL = "💢 به پنل ادمین خوش آمدید"
 CONTACT_US = "💬 تنها جهت پیگیری برداشتتان پیام دهید👇"
 SELECT = "⭕️ یک مورد را انتخاب کنید👇"
@@ -105,13 +115,14 @@ ENTER_NUMBER = "⛔ فقط مقدار عددی وارد کنید ⛔"
 BOT_NOT_ADMIN = "🤖 ربات ادمین نیست"
 ERROR = "⁉💔 مشکلی پیش امد لطفا مجدد تلاش کنید و اگر چندمین بار است این پیام را میبینید به برنامه نویس گزارش کنید"
 UPDATED = "💥 اپدیت شد"
-TEXT_IS_LONG = "❌ تعداد کاراکتر های ارسالی زیاد است لطفا کوتاه تر کنید\nحداکثر کاراکتر مجاز {TEXT_MAX_LENGTH} کاراکتر است"
+TEXT_IS_LONG = f"❌ تعداد کاراکتر های ارسالی زیاد است لطفا کوتاه تر کنید\nحداکثر کاراکتر مجاز {TEXT_MAX_LENGTH} کاراکتر است"
 ENTER_MESSAGE = "💎 لطفا پیام خود را ارسال کنید"
 SENDING = "📌 درحال ارسال . . ."
 CHANNEL_ALREADY_EXIST = "⚠ این کانال وجود دارد لطفا کانال دیگری را ارسال کنید"
 JOIN_TO_CHANNELS = "⚠ برای فعالیت در ربات باید عضو کانال های زیر بشوید"
 NOT_SEND = "🧶 پیام ارسال نشد, احتمالا ربات را بلاک کرده است"
-MEDIA_NOT_FOUND = "🎭 محتوایی یافت نشد"
+MEDIA_NOT_FOUND = """ویدیو پیدا نشد. 
+مطمعن شید پیج خصوصی نباشه یا ویدیو پاک نشده باشه."""
 MOVIE_NOT_FOUND = "🎥 فیلمی یافت نشد"
 PLEASE_WAIT = "⌛️"
 LARGE_SIZE = f"🎍 حجم فایل ارسالی زیاد است, حداکثر حجم باید {DEFAULT_FILE_SIZE} مگابایت باشد"
