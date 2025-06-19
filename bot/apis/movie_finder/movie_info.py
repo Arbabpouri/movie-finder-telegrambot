@@ -1,5 +1,6 @@
+# region imports
+
 import aiohttp
-import re
 from settings.strings import finded_movie
 from settings.config import GPT_MODEL_CHEAP, gpt_prompt_movie_info, gemini_chat_prompt_movie_info
 from settings.database import SessionLocal, MovieInfoModel
@@ -7,9 +8,9 @@ from apis.ai_chat.gpt_chat import chat_chat_gpt
 from apis.ai_chat.gemini_chat import chat_gemini
 from functions.tools import clean_string
 
+# endregion
 
-
-
+# region functions
 
 async def get_movie_info(movie_name: str) -> str:
     """
@@ -100,3 +101,5 @@ async def get_movie_info(movie_name: str) -> str:
     except Exception as e:
         print("error in get_movie_info : ", e)
         return await finded_movie(movie_name)
+
+# endregion
