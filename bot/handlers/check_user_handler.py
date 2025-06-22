@@ -1,7 +1,6 @@
 from telethon.events import NewMessage, CallbackQuery, StopPropagation
 from telethon.custom import Message
 from buttons.inline_buttons import InlineButtonsData
-from buttons.text_buttons import TextButtons
 from buttons.commands import Commands
 from settings.strings import START_MENU
 from settings.client import client
