@@ -7,7 +7,7 @@ from telethon.events import NewMessage, StopPropagation, CallbackQuery
 from telethon.custom import Message
 from telethon.types import PeerChannel, MessageMediaDocument
 from buttons.inline_buttons import InlineButtons
-from functions.filters_functions import filter_user_move
+from functions.filters_functions import filter_user_move, filter_check_movie
 from functions.step_functions import Parts, set_step, delete_step
 from functions.find_algoritms import find_movie_with_media, find_movie_with_caption_hashtag
 from apis.downloaders.instagram import InstagramOrginal, InstagramV1
@@ -108,7 +108,7 @@ async def get_insta_url(event: Message) -> None:
 # region CallBackQuery Handlers
 
 # check bad media
-@client.on(event=CallbackQuery(func=filter_user_move))
+@client.on(event=CallbackQuery(func=filter_check_movie))
 async def check_agien_movie(event: CallbackQuery.Event) -> None:
     
     try:
