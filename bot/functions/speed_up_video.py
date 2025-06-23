@@ -1,6 +1,7 @@
 # region imports
 
 import os
+import asyncio
 import warnings
 from moviepy import VideoFileClip
 from shortuuid import uuid
@@ -16,7 +17,7 @@ warnings.simplefilter("ignore", UserWarning)
 # region fuctions
 
 
-async def video_speed_up(video_in_path: str) -> str | None:
+def video_speed_up_sync(video_in_path: str) -> str | None:
     
     try:
         
@@ -33,7 +34,7 @@ async def video_speed_up(video_in_path: str) -> str | None:
                 factor = video_time / 9
             
             elif 35 < video_time <= 60:
-                factor = video_time / 9
+                factor = video_time / 13
             
             elif 60 < video_time <= 90:
                 factor = video_time / 15
@@ -51,6 +52,17 @@ async def video_speed_up(video_in_path: str) -> str | None:
         if video_out_path and os.path.exists(video_out_path):
             os.remove(video_out_path)
             
+        print(e)
+        return video_in_path
+    
+    
+async def video_speed_up(video_in_path: str) -> str | None:
+    
+    try:
+        speed_up_result = await asyncio.to_thread(video_speed_up_sync, video_in_path)
+        return speed_up_result
+    
+    except Exception as e:
         print(e)
         return video_in_path
 
