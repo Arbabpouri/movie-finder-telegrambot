@@ -1,34 +1,36 @@
 # region import
 
-import time
+import asyncio
 from google import genai
 from settings.config import GEMINI_API_KEY, GEMINI_MODEL, GEMINI_PROMPT_FIND_MOVIE_WITH_VIDEO, GEMINI_NOT_FOUND
 
 # endregion
 
-client = genai.Client(api_key=GEMINI_API_KEY)
+client = genai.client.AsyncClient(genai.client.BaseApiClient(api_key=GEMINI_API_KEY))
+
 
 async def gemini_find_movie(file_path: str) -> str | None:
     
     try:
     
-        upload_response = client.files.upload(file=file_path)
-
+        upload_response = await client.files.upload(file=file_path)
+        
         file_id = upload_response.name
         
         for i in range(15):
-            file_info = client.files.get(name=file_id)
+            file_info = await client.files.get(name=file_id)
             if file_info.state == "ACTIVE":
                 break
-            time.sleep(2)
+            await asyncio.sleep(0.5)
         else:
             return None
 
-        response = client.models.generate_content(
+        response = await client.models.generate_content(
             model=GEMINI_MODEL, 
             contents=[file_info, GEMINI_PROMPT_FIND_MOVIE_WITH_VIDEO]
         )
         return response.text if response.text != GEMINI_NOT_FOUND else None
+    
     except Exception as e:
         print(f"Error in Gemini API: {e}")
         return None

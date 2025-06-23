@@ -7,13 +7,13 @@ from settings.config import gemini_chat_prompt_find_movie, GEMINI_NOT_FOUND, GEM
 
 # region functions
 
-client = genai.Client(api_key=GEMINI_API_KEY)
+client = genai.client.AsyncClient(api_client=genai.client.BaseApiClient(api_key=GEMINI_API_KEY))
 
 async def chat_gemini(text: str) -> str | None:
 
     try:
 
-        response = client.models.generate_content(
+        response = await client.models.generate_content(
             model=GEMINI_MODEL,
             contents=[text]
         )
