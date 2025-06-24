@@ -19,7 +19,8 @@ def check_db() -> None:
         print('database not found')
         create_tables()
     default_data()
-    
+
+
 def check_directory() -> None:
     if not os.path.exists(fr"./{MEDIA_PATH}"):
         os.mkdir(fr"./{MEDIA_PATH}")

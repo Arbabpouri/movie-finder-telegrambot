@@ -10,9 +10,9 @@ from buttons.inline_buttons import InlineButtons
 from functions.filters_functions import filter_user_move, filter_check_movie
 from functions.step_functions import Parts, set_step, delete_step
 from functions.find_algoritms import find_movie_with_media, find_movie_with_caption_hashtag
-from apis.downloaders.instagram import InstagramOrginal, InstagramV1
+from apis.downloaders.instagram import InstagramV1
 from settings.client import client
-from settings.strings import MEDIA_NOT_FOUND, PLEASE_WAIT, time_limit, LIMIT_FINISHED, LARGE_SIZE
+from settings.strings import MEDIA_NOT_FOUND, PLEASE_WAIT, time_limit, LIMIT_FINISHED, LARGE_SIZE, OTHER_URL_ERROR
 from settings.database import SessionLocal, MovieModel, UserModel
 from settings.config import MEDIA_CHANNEL, DEFAULT_FILE_SIZE, MEDIA_PATH
 
@@ -23,7 +23,7 @@ from settings.config import MEDIA_CHANNEL, DEFAULT_FILE_SIZE, MEDIA_PATH
 
 
 # NewMessage handler, get instagram url
-@client.on(event=NewMessage(pattern=r"https?:\/\/(?:www\.)?instagram\.com\.*", func=filter_user_move, incoming=True))
+@client.on(event=NewMessage(incoming=True, pattern=r"https?:\/\/(?:www\.)?instagram\.com\.*", func=filter_user_move))
 async def get_insta_url(event: Message) -> None:
     
     try:
@@ -100,7 +100,19 @@ async def get_insta_url(event: Message) -> None:
         if media and os.path.exists(media):
             os.remove(media)
         raise StopPropagation
+
+
+# NewMessage handler, get other url
+@client.on(event=NewMessage(incoming=True, pattern=r"^https?:\/\/(?:www\.)", func=filter_user_move))
+async def other_url(event: Message) -> None:
     
+    try:
+        
+        await event.reply(OTHER_URL_ERROR)
+        
+    finally:
+        raise StopPropagation
+
 
 # endregion
 
@@ -144,7 +156,6 @@ async def check_agien_movie(event: CallbackQuery.Event) -> None:
                 
                 movie_id: str = str(event.data.decode()).split("_")[-1]
                 movie_id = int(movie_id) if movie_id.isnumeric() else None
-                print(movie_id)
                 
                 movie = session.query(MovieModel).filter_by(id=movie_id).first()
                 media = await client.download_media(message.media, file=MEDIA_PATH)

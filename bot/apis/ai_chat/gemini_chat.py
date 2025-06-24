@@ -1,7 +1,7 @@
 # region imports
 
 from google import genai
-from settings.config import gemini_chat_prompt_find_movie, GEMINI_NOT_FOUND, GEMINI_API_KEY, GEMINI_MODEL
+from settings.config import GEMINI_NOT_FOUND, GEMINI_API_KEY, GEMINI_MODEL
 
 # endregion
 

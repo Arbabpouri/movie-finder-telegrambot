@@ -30,14 +30,18 @@ def video_speed_up_sync(video_in_path: str) -> str | None:
             
             video_time = in_clip.duration
             factor = 1
-            if 0 < video_time <= 35:
-                factor = video_time / 9
+            
+            if 0 < video_time <= 9:
+                factor = video_time / 1
+                
+            elif 9 < video_time <= 35:
+                factor = video_time / 12
             
             elif 35 < video_time <= 60:
-                factor = video_time / 13
+                factor = video_time / 17
             
             elif 60 < video_time <= 90:
-                factor = video_time / 15
+                factor = video_time / 19
                 
             else:
                 return None

@@ -7,7 +7,7 @@ from apis.movie_finder.find_movie import find_movie
 from apis.movie_finder.gemini import gemini_find_movie
 from apis.movie_finder.movie_info import get_movie_info
 from settings.database import MovieInfoModel, SessionLocal
-from settings.strings import finded_movie
+from settings.strings import finded_movie, FIND_IRANIAN_MOVIE, FIND_TURKISH_MOVIE, FIND_PORN, FIND_GAME
 from functions.tools import clean_string
 from functions.speed_up_video import video_speed_up
 from settings.config import (
@@ -15,10 +15,13 @@ from settings.config import (
     GPT_MODEL,
     gpt_prompt_find_movie,
     gpt_prompt_movie_info,
-    GEMINI_PROMPT_FIND_MOVIE_WITH_VIDEO,
     gemini_chat_prompt_find_movie,
     gemini_chat_prompt_movie_info,
-    gemini_chat_prompt_find_movie_with_caption
+    gemini_chat_prompt_find_movie_with_caption,
+    GEMINI_IR_MOVIE,
+    GEMINI_TR_MOVIE,
+    GEMINI_PORN,
+    GEMINI_GAME,
 )
 # endregion
 
@@ -84,7 +87,22 @@ async def find_movie_with_media(media: str) -> str | None:
         movie_name = await gemini_find_movie(file_path=speed_up_media)
 
         if movie_name:
-            return await find_movie_info_with_name(movie_name=movie_name)
+            
+            if movie_name == GEMINI_IR_MOVIE:
+                return FIND_IRANIAN_MOVIE
+            
+            elif movie_name == GEMINI_TR_MOVIE:
+                return FIND_TURKISH_MOVIE
+            
+            elif movie_name == GEMINI_PORN:
+                return FIND_PORN
+            
+            elif movie_name == GEMINI_GAME:
+                return FIND_GAME
+            
+            else:
+                return await find_movie_info_with_name(movie_name=movie_name)
+
         else:
             return await find_movie(media_dir=media)
         
@@ -120,7 +138,6 @@ async def find_movie_with_caption_hashtag(caption: str, hashtags: list[str] | No
     except Exception as e:
         print(e)
         return None
-
 
 
 # endregion

@@ -9,7 +9,7 @@ from typing import Optional
 from models import ChannelModel, UserModel
 from settings.client import client
 from settings.config import CREATOR_USER_ID
-from settings.strings import channel_deleted, JOIN_TO_CHANNELS
+from settings.strings import channel_deleted, JOIN_TO_CHANNELS, WARN_IN_START
 from buttons.url_buttons import UrlButtons
 # endregion
 
@@ -73,6 +73,8 @@ async def check_user(user_id: int, invited_by_user_id: int | None = None) -> boo
                 invited_by=invited_by_user_id.user_id if invited_by_user_id else None, 
                 referral_active=False if invited_by_user_id != None else None, 
             )
+            msg = await client.send_message(PeerUser(user_id), message=WARN_IN_START, link_preview=False)
+            await client.pin_message(PeerUser(user_id), msg)
             session.add(user)
             session.commit()
         

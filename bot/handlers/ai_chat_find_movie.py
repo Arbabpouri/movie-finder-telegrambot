@@ -54,7 +54,7 @@ async def ai_chat_find_movie(event: Message) -> None:
             
             find = await find_movie_with_about(text=text)
             
-            await event.reply(find if find else MOVIE_NOT_FOUND)
+            await event.reply(find if find else MOVIE_NOT_FOUND ,link_preview=False)
             
     except Exception as e:
         print(e)
