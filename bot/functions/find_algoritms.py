@@ -1,13 +1,24 @@
 # region imports
 
 import os
+import random
+from typing import Optional
 from apis.ai_chat.gemini_chat import chat_gemini
 from apis.ai_chat.gpt_chat import chat_chat_gpt
 from apis.movie_finder.find_movie import find_movie
 from apis.movie_finder.gemini import gemini_find_movie
 from apis.movie_finder.movie_info import get_movie_info
 from settings.database import MovieInfoModel, SessionLocal
-from settings.strings import finded_movie, FIND_IRANIAN_MOVIE, FIND_TURKISH_MOVIE, FIND_PORN, FIND_GAME
+from settings.strings import (
+    finded_movie, 
+    FIND_IRANIAN_MOVIE, 
+    FIND_TURKISH_MOVIE,
+    FIND_PORN, 
+    FIND_GAME,
+    DOWNLOAD_REQUEST,
+    NO_THANKS_LIST,
+    BAD_FIND_RESPONSE
+)
 from functions.tools import clean_string
 from functions.speed_up_video import video_speed_up
 from settings.config import (
@@ -15,13 +26,23 @@ from settings.config import (
     GPT_MODEL,
     gpt_prompt_find_movie,
     gpt_prompt_movie_info,
-    gemini_chat_prompt_find_movie,
+    gemini_chat_prompt_find_movie_less_12_word,
+    gemini_chat_prompt_find_movie_more_12_word,
+    gemini_chat_prompt_find_movie_less_12_word_round2,
     gemini_chat_prompt_movie_info,
     gemini_chat_prompt_find_movie_with_caption,
     GEMINI_IR_MOVIE,
     GEMINI_TR_MOVIE,
     GEMINI_PORN,
     GEMINI_GAME,
+    GEMINI_FINE_RESPONSE,
+    GEMINI_DOWNLOAD_REQ,
+    GEMINI_THANKS_REQ,
+    GEMINI_BAD_FIND,
+    GEMINI_PROMPT_FIND_MOVIE_WITH_VIDEO,
+    GEMINI_PROMPT_FIND_MOVIE_WITH_PHOTO,
+    GEMINI_SUGGESTION_MODE_STARTED_WITH,
+    GEMINI_PROBABILITY_MODE_STARTED_WITH
 )
 # endregion
 
@@ -29,7 +50,7 @@ from settings.config import (
 
 # region functions
 
-async def find_movie_info_with_name(movie_name: str) -> str | None:
+async def find_movie_info_with_name(movie_name: str, probability_mode: Optional[bool] = False, suggestion_mode: Optional[bool] = False) -> str | None:
     try:
         
         with SessionLocal() as session:
@@ -37,7 +58,13 @@ async def find_movie_info_with_name(movie_name: str) -> str | None:
             movie = session.query(MovieInfoModel).filter_by(name=clean_string(movie_name)).first()
 
             if movie:
-                return await finded_movie(name=movie_name, year=movie.year, discription=movie.discription)
+                return await finded_movie(
+                    name=movie_name, 
+                    year=movie.year, 
+                    discription=movie.discription, 
+                    probability_mode=probability_mode, 
+                    suggestion_mode=suggestion_mode,
+                )
                 
             movie_info = await chat_gemini(text=gemini_chat_prompt_movie_info(movie_name=movie_name))
 
@@ -50,7 +77,7 @@ async def find_movie_info_with_name(movie_name: str) -> str | None:
             movie_model = MovieInfoModel(name=clean_string(movie_name), discription=movie_info)
             session.add(movie_model)
             session.commit()
-            return await finded_movie(name=movie_name, discription=movie_info)
+            return await finded_movie(name=movie_name, discription=movie_info, probability_mode=probability_mode, suggestion_mode=suggestion_mode)
     
     
     except Exception as e:
@@ -58,33 +85,76 @@ async def find_movie_info_with_name(movie_name: str) -> str | None:
         return None
 
 
-async def find_movie_with_about(text: str) -> str | None:
+async def find_movie_with_about(text: str, words_more_limit: Optional[bool] = False) -> str | None:
+    
     try:
         
-        find = await chat_gemini(gemini_chat_prompt_find_movie(text=text))
-                    
+        find = None
+        
+        if words_more_limit:
+            find = await chat_gemini(text=gemini_chat_prompt_find_movie_more_12_word(text=text))
+        
+        else:
+            find = await chat_gemini(text=gemini_chat_prompt_find_movie_less_12_word(text=text))
+            
+            if find == GEMINI_FINE_RESPONSE:
+                
+                find = await chat_gemini(text=gemini_chat_prompt_find_movie_less_12_word_round2(text=text))
+        
         if not find:
             find = await chat_chat_gpt(gpt_prompt_find_movie(text=text), model=GPT_MODEL)
             
             if not find:
-                return None        
+                return None
+
+
+        if find == GEMINI_IR_MOVIE:
+            return FIND_IRANIAN_MOVIE
         
-        return await find_movie_info_with_name(movie_name=find)
+        elif find == GEMINI_TR_MOVIE:
+            return FIND_TURKISH_MOVIE
+        
+        elif find == GEMINI_BAD_FIND:
+            return BAD_FIND_RESPONSE
+        
+        elif find == GEMINI_DOWNLOAD_REQ:
+            return DOWNLOAD_REQUEST
+        
+        elif find == GEMINI_THANKS_REQ:
+            return random.choice(NO_THANKS_LIST)
+        
+        elif find.startswith(GEMINI_SUGGESTION_MODE_STARTED_WITH):
+            find = find.replace(GEMINI_SUGGESTION_MODE_STARTED_WITH, "")
+            return await find_movie_info_with_name(movie_name=find, suggestion_mode=True)
+        
+        elif find.startswith(GEMINI_PROBABILITY_MODE_STARTED_WITH):
+            find = find.replace(GEMINI_PROBABILITY_MODE_STARTED_WITH, "")
+            return await find_movie_info_with_name(movie_name=find, probability_mode=True)
+        
+        else:
+            return await find_movie_info_with_name(movie_name=find)
             
     except Exception as e:
         print(e)
         return None
 
 
-async def find_movie_with_media(media: str) -> str | None:
+async def find_movie_with_media(media: str, is_photo: Optional[bool] = False) -> str | None:
     try:
         
-        speed_up_media = await video_speed_up(video_in_path=media)
+        speed_up_media = None
+        movie_name = None
         
-        if not speed_up_media:
-            return None
+        if is_photo:
+            movie_name = await gemini_find_movie(file_path=media, text=GEMINI_PROMPT_FIND_MOVIE_WITH_PHOTO)
         
-        movie_name = await gemini_find_movie(file_path=speed_up_media)
+        else:
+            speed_up_media = await video_speed_up(video_in_path=media)
+            
+            if not speed_up_media:
+                return None
+        
+            movie_name = await gemini_find_movie(file_path=speed_up_media, text=GEMINI_PROMPT_FIND_MOVIE_WITH_VIDEO)
 
         if movie_name:
             

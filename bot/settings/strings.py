@@ -12,21 +12,40 @@ async def translate_to(text: str, to: Optional[str] = 'fa') -> str:
         return translated.text
 
 
-async def finded_movie(name: str | None = None, director: str | None = None, actors: str | None = None,
-                 year: int | str | None = None, country: str | None = None, genre: str | None = None, 
-                 discription: str | None = None) -> str:
+async def finded_movie(
+    name: str | None = None, 
+    director: str | None = None,
+    actors: str | None = None,
+    year: int | str | None = None,
+    country: str | None = None, 
+    genre: str | None = None, 
+    discription: str | None = None,
+    probability_mode: Optional[bool] = False,
+    suggestion_mode: Optional[bool] = False,
+    ) -> str:
     
     text = ""
-    if name: text += f"🎬 نام فیلم : {name}\n"
-    if director: text += f"🎭 کارگردان : {director}\n"
-    if actors: text += f"🎭 بازیگران : {actors}\n"
-    if year: text += f"🏗 سال ساخت : {year}\n"
-    if country: text += f"🌏 کشور سازنده : {country}\n"
-    if genre: text += f"🔆 ژانر : {genre}\n\n"
+    
+    if probability_mode: 
+        text += "**توصیفت اونقدر دقیق نبود حتما [آموزش کار با توصیف] (https://t.me/WhatsMyMovie/7) رو چک کن ولی نزدیک ترین حدسی که میتونم‌ بزنم‌ اینه 👇🏻**\n\n"
+    if suggestion_mode: 
+        text += "**حتماً، با توجه به سبکی که گفتی میتونم بهت فیلم زیر رو پیشنهاد بدم👇🏻**\n\n"
+    if name: 
+        text += f"**🎬 نام فیلم :** {name}\n"
+    if director: 
+        text += f"**🎭 کارگردان :** {director}\n"
+    if actors: 
+        text += f"**🎭 بازیگران :** {actors}\n"
+    if year: 
+        text += f"**🏗 سال ساخت :** {year}\n"
+    if country: 
+        text += f"**🌏 کشور سازنده : {country}\n"
+    if genre: 
+        text += f"**🔆 ژانر : {genre}\n\n"
     if discription: 
         t = await translate_to(discription)
         
-        text += f"\n📜 توضیحات : {t if t else discription}\n\n"
+        text += f"\n**📜 توضیحات : **{t if t else discription}\n\n"
         
     text += f"@{BOT_USERNAME}"
         
@@ -131,6 +150,17 @@ MEDIA_NOT_FOUND = """ویدیو پیدا نشد.
 MOVIE_NOT_FOUND = """🎥 فیلمی یافت نشد
 حتما ویدیو و متن اموزشی رو برسی کنید : 
 https://t.me/WhatsMyMovie/9"""
+BAD_FIND_RESPONSE = (
+    "**اوه واقعا شرمندتم ، حتما توی اپدیتای بعدی رفعش می‌کنم 😄**\n\n"
+
+    "[اموزش‌ کار با ربات](https://t.me/WhatsMyMovie/9)"
+)
+NO_THANKS_LIST = (
+    "**قابلتو نداشت ، ولی طبق قوانین ربات نباید ازم تشکر کنی ♥**\n\n[آموزش کار با ربات](https://t.me/WhatsMyMovie/9)",
+    "**انجام وظیفست ، ولی طبق قوانین ربات نباید ازم تشکر کنی ♥️**\n\n[آموزش کار با ربات](https://t.me/WhatsMyMovie/9)",
+    "**قابلتو نداشت کاری نکردم که ، ولی طبق قوانین ربات نباید ازم تشکر کنی ♥️**\n\n[آموزش کار با ربات](https://t.me/WhatsMyMovie/9)",
+)
+DOWNLOAD_REQUEST = "**عزیزم فعلا قابلیت دانلود مستقیم از ربات فراهم نیست ولی بزودی میتونید لینک مستقیم دانلود رو بگیرید 🙂**"
 PLEASE_WAIT = "⌛️"
 LARGE_SIZE = f"🎍 حجم فایل ارسالی زیاد است, حداکثر حجم باید {DEFAULT_FILE_SIZE} مگابایت باشد"
 LIMIT_FINISHED = "🎨 الان میتوانید ارسال کنید"

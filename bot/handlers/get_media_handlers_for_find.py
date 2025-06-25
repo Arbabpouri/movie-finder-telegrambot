@@ -5,6 +5,7 @@ import asyncio
 from time import time
 from telethon.events import NewMessage, StopPropagation
 from telethon.custom import Message
+from telethon.types import MessageMediaPhoto
 from functions.filters_functions import filter_get_media_for_find
 from functions.step_functions import Parts, set_step, delete_step
 from functions.find_algoritms import find_movie_with_media
@@ -50,7 +51,7 @@ async def get_media_for_find(event: Message) -> None:
                 return
             
             media = await client.download_media(event.message, file=MEDIA_PATH)
-            find = await find_movie_with_media(media=media)
+            find = await find_movie_with_media(media=media, is_photo=True if isinstance(event.media, MessageMediaPhoto) else False)
             
             await event.reply(find if find else MOVIE_NOT_FOUND ,link_preview=False)
                 

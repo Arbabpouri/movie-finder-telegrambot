@@ -11,7 +11,7 @@ from functions.find_algoritms import find_movie_with_about
 from settings.client import client
 from settings.strings import PLEASE_WAIT, time_limit, LIMIT_FINISHED, TEXT_IS_LONG, MOVIE_NOT_FOUND
 from settings.database import SessionLocal, UserModel
-from settings.config import TEXT_MAX_LENGTH
+from settings.config import TEXT_MAX_LENGTH, GEMINI_WORDS_LIMIT_NUM
 
 # endregion
 
@@ -52,9 +52,9 @@ async def ai_chat_find_movie(event: Message) -> None:
             user.last_use = time() + 10
             session.commit()
             
-            find = await find_movie_with_about(text=text)
+            find = await find_movie_with_about(text=text, words_more_limit=True if len(text.split(" ")) > GEMINI_WORDS_LIMIT_NUM else False)
             
-            await event.reply(find if find else MOVIE_NOT_FOUND ,link_preview=False)
+            await event.reply(find if find else MOVIE_NOT_FOUND ,link_preview=False, parse_mode='markdown')
             
     except Exception as e:
         print(e)

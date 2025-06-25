@@ -2,14 +2,14 @@
 
 import asyncio
 from google import genai
-from settings.config import GEMINI_API_KEY, GEMINI_MODEL, GEMINI_PROMPT_FIND_MOVIE_WITH_VIDEO, GEMINI_NOT_FOUND
+from settings.config import GEMINI_API_KEY, GEMINI_MODEL, GEMINI_NOT_FOUND
 
 # endregion
 
 client = genai.client.AsyncClient(genai.client.BaseApiClient(api_key=GEMINI_API_KEY))
 
 
-async def gemini_find_movie(file_path: str) -> str | None:
+async def gemini_find_movie(file_path: str, text: str) -> str | None:
     
     try:
     
@@ -27,7 +27,7 @@ async def gemini_find_movie(file_path: str) -> str | None:
 
         response = await client.models.generate_content(
             model=GEMINI_MODEL, 
-            contents=[file_info, GEMINI_PROMPT_FIND_MOVIE_WITH_VIDEO]
+            contents=[file_info, text]
         )
         return response.text if response.text != GEMINI_NOT_FOUND else None
     
