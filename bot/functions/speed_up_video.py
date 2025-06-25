@@ -32,7 +32,7 @@ def video_speed_up_sync(video_in_path: str) -> str | None:
             factor = 1
             
             if 0 < video_time <= 9:
-                factor = video_time / 1
+                return video_in_path
                 
             elif 9 < video_time <= 35:
                 factor = video_time / 12
