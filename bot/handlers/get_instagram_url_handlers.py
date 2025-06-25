@@ -103,7 +103,7 @@ async def get_insta_url(event: Message) -> None:
 
 
 # NewMessage handler, get other url
-@client.on(event=NewMessage(incoming=True, pattern=r"(https?:\/\/)?(www\.)?[a-zA-Z0-9.\-]+(:\d+)?(\/[a-zA-Z0-9_.\-\/?#=&%]*)?", func=filter_user_move))
+@client.on(event=NewMessage(incoming=True, pattern=r"[(http(s)?):\/\/(www\.)?a-zA-Z0-9@:%._\+~#=]{2,256}\.[a-z]{2,6}\b([-a-zA-Z0-9@:%_\+.~#?&//=]*)", func=filter_user_move))
 async def other_url(event: Message) -> None:
     
     try:
