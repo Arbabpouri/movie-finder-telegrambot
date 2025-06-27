@@ -41,7 +41,7 @@ async def check_user_text(event: Message) -> None:
     
     try:
         
-        if event.media and (not event.media.video or not isinstance(event.media, MessageMediaPhoto)):
+        if event.media and not (event.media.video or isinstance(event.media, MessageMediaPhoto)):
             await event.reply(MEDIA_SENDED_NOT_SUPPORT)
             raise StopPropagation
             

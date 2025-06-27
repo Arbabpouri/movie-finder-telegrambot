@@ -21,7 +21,7 @@ async def chat_gemini(text: str) -> str | None:
         return response.text if response.text != GEMINI_NOT_FOUND else None
         
     except Exception as e:
-        print("error in gpt orginal api : ", e)
+        print("error in gemini orginal api : ", e)
         return None
 
 

@@ -153,6 +153,6 @@ DOWNLOAD_REQUEST = "**عزیزم فعلا قابلیت دانلود مستقیم
 PLEASE_WAIT = "⌛️"
 LARGE_SIZE = f"🎍 حجم فایل ارسالی زیاد است, حداکثر حجم باید {DEFAULT_FILE_SIZE} مگابایت باشد"
 LIMIT_FINISHED = "🎨 الان میتوانید ارسال کنید"
-MEDIA_SENDED_NOT_SUPPORT = "**محتوای ارسالی در حال حاضر پشتیبانی نمیشود ♥️**"
+MEDIA_SENDED_NOT_SUPPORT = "**درحال حاظر فقط ویدیو و عکس و ریلز پشتیبانی میشود ♥️**"
 
 # endregion

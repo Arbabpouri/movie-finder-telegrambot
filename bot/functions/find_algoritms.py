@@ -100,13 +100,12 @@ async def find_movie_with_about(text: str, words_more_limit: Optional[bool] = Fa
             if movie_name == GEMINI_FINE_RESPONSE:
                 
                 movie_name = await chat_gemini(text=gemini_chat_prompt_find_movie_less_12_word_round2(text=text))
-        
+
         if not movie_name:
             movie_name = await chat_chat_gpt(gpt_prompt_find_movie(text=text), model=GPT_MODEL)
             
             if not movie_name:
                 return None
-
 
         if movie_name == GEMINI_IR_MOVIE:
             return FIND_IRANIAN_MOVIE
