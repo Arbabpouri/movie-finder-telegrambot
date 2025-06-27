@@ -89,50 +89,50 @@ async def find_movie_with_about(text: str, words_more_limit: Optional[bool] = Fa
     
     try:
         
-        find = None
+        movie_name = None
         
         if words_more_limit:
-            find = await chat_gemini(text=gemini_chat_prompt_find_movie_more_12_word(text=text))
+            movie_name = await chat_gemini(text=gemini_chat_prompt_find_movie_more_12_word(text=text))
         
         else:
-            find = await chat_gemini(text=gemini_chat_prompt_find_movie_less_12_word(text=text))
+            movie_name = await chat_gemini(text=gemini_chat_prompt_find_movie_less_12_word(text=text))
             
-            if find == GEMINI_FINE_RESPONSE:
+            if movie_name == GEMINI_FINE_RESPONSE:
                 
-                find = await chat_gemini(text=gemini_chat_prompt_find_movie_less_12_word_round2(text=text))
+                movie_name = await chat_gemini(text=gemini_chat_prompt_find_movie_less_12_word_round2(text=text))
         
-        if not find:
-            find = await chat_chat_gpt(gpt_prompt_find_movie(text=text), model=GPT_MODEL)
+        if not movie_name:
+            movie_name = await chat_chat_gpt(gpt_prompt_find_movie(text=text), model=GPT_MODEL)
             
-            if not find:
+            if not movie_name:
                 return None
 
 
-        if find == GEMINI_IR_MOVIE:
+        if movie_name == GEMINI_IR_MOVIE:
             return FIND_IRANIAN_MOVIE
         
-        elif find == GEMINI_TR_MOVIE:
+        elif movie_name == GEMINI_TR_MOVIE:
             return FIND_TURKISH_MOVIE
         
-        elif find == GEMINI_BAD_FIND:
+        elif movie_name == GEMINI_BAD_FIND:
             return BAD_FIND_RESPONSE
         
-        elif find == GEMINI_DOWNLOAD_REQ:
+        elif movie_name == GEMINI_DOWNLOAD_REQ:
             return DOWNLOAD_REQUEST
         
-        elif find == GEMINI_THANKS_REQ:
+        elif movie_name == GEMINI_THANKS_REQ:
             return random.choice(NO_THANKS_LIST)
         
-        elif find.startswith(GEMINI_SUGGESTION_MODE_STARTED_WITH):
-            find = find.replace(GEMINI_SUGGESTION_MODE_STARTED_WITH, "")
-            return await find_movie_info_with_name(movie_name=find, suggestion_mode=True)
+        elif movie_name.startswith(GEMINI_SUGGESTION_MODE_STARTED_WITH):
+            movie_name = movie_name.replace(GEMINI_SUGGESTION_MODE_STARTED_WITH, "")
+            return await find_movie_info_with_name(movie_name=movie_name, suggestion_mode=True)
         
-        elif find.startswith(GEMINI_PROBABILITY_MODE_STARTED_WITH):
-            find = find.replace(GEMINI_PROBABILITY_MODE_STARTED_WITH, "")
-            return await find_movie_info_with_name(movie_name=find, probability_mode=True)
+        elif movie_name.startswith(GEMINI_PROBABILITY_MODE_STARTED_WITH):
+            movie_name = movie_name.replace(GEMINI_PROBABILITY_MODE_STARTED_WITH, "")
+            return await find_movie_info_with_name(movie_name=movie_name, probability_mode=True)
         
         else:
-            return await find_movie_info_with_name(movie_name=find)
+            return await find_movie_info_with_name(movie_name=movie_name)
             
     except Exception as e:
         print(e)
@@ -140,6 +140,7 @@ async def find_movie_with_about(text: str, words_more_limit: Optional[bool] = Fa
 
 
 async def find_movie_with_media(media: str, is_photo: Optional[bool] = False) -> str | None:
+    
     try:
         
         speed_up_media = None
@@ -169,6 +170,10 @@ async def find_movie_with_media(media: str, is_photo: Optional[bool] = False) ->
             
             elif movie_name == GEMINI_GAME:
                 return FIND_GAME
+            
+            elif movie_name.startswith(GEMINI_PROBABILITY_MODE_STARTED_WITH):
+                movie_name = movie_name.replace(GEMINI_PROBABILITY_MODE_STARTED_WITH, "")
+                return await find_movie_info_with_name(movie_name=movie_name, probability_mode=True)
             
             else:
                 return await find_movie_info_with_name(movie_name=movie_name)

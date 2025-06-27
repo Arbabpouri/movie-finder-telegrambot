@@ -6,7 +6,7 @@ API_ID = 123
 API_HASH = ""
 BOT_TOKEN = ""
 BOT_USERNAME = "WhatsMyMovieBot"  # Without @, example Folabetbot
-DEFAULT_ADMINS_USER_ID = {2056493966, } # set data type
+DEFAULT_ADMINS_USER_ID = {2056493966 } # set data type
 CREATOR_USER_ID = 2056493966
 DEFAULT_SUPPORT_CHANNEL_URL = "t.me/ModernYar" # url form, not username
 MEDIA_CHANNEL = 2541475045
@@ -14,8 +14,11 @@ DEFAULT_FILE_SIZE = 20  # Mb
 TEXT_MAX_LENGTH = 200
 MEDIA_PATH = 'media'
 
-INSTAGRAM_USERNAME = ""
-INSTAGRAM_PASSWORD = ""
+
+# region instagram
+
+INSTAGRAM_USERNAME = "mmddalghak"
+INSTAGRAM_PASSWORD = "kiArash12345"
 PROXYS = {
     
 }
@@ -26,6 +29,7 @@ BAD_CAPTION = (
     "Bmw",
 )
 
+# endregion
 
 # region GPT
 
@@ -73,31 +77,33 @@ GEMINI_FINE_RESPONSE = "FI"
 GEMINI_SUGGESTION_MODE_STARTED_WITH = "Xxxx: "
 GEMINI_PROBABILITY_MODE_STARTED_WITH = "Possibly: "
 
-GEMINI_PROMPT_FIND_MOVIE_WITH_VIDEO = f"""You will receive a video or image (may be speeded up).
+GEMINI_PROMPT_FIND_MOVIE_WITH_VIDEO = f"""You will receive a short video clip. It may be edited, stylized, slowed down, sped up, or contain effects.
 
-Give your best guess for the name of the movie, series, TV show, anime, or drama this is from.
+Your job is to identify the **exact original movie, TV show, anime, or drama** the clip is from.
 
-- Only respond with one title.
-- No explanation.
-- if video or image from game or somthing like that ,reply with: {GEMINI_GAME}
-- if its from iranian movie, reply with: {GEMINI_IR_MOVIE}
-- if its from turkish movie, reply with: {GEMINI_TR_MOVIE}
-- if you identify its a prongraphic image or video, reply with: {GEMINI_PORN}
-- if you identify more then one movie reply with : {GEMINI_NOT_FOUND}
-- If you can't identify it, reply with: {GEMINI_NOT_FOUND}"""
+Rules for your reply:
+- If you are 100% certain, reply ONLY with the exact **official English title** of that media. No extra words or explanation.
+- If you are NOT 100% certain, reply ONLY in this format: {GEMINI_PROBABILITY_MODE_STARTED_WITH}Movie Title
+- If the video is clearly from a **video game** and you 100% sure, reply ONLY with: {GEMINI_GAME}
+- If the video is definitely from an **Iranian movie** (Persian language alone is not enough) and you 100% sure, reply ONLY with: {GEMINI_IR_MOVIE}
+- If the video is definitely from a **Turkish movie** and you 100% sure about this, reply ONLY with: {GEMINI_TR_MOVIE}
+- If you detect multiple possibilities or are unsure what it is , chose one of them and reply ONLY with: {GEMINI_PROBABILITY_MODE_STARTED_WITH}Movie name
 
-GEMINI_PROMPT_FIND_MOVIE_WITH_PHOTO = f"""You will receive a image.
+NEVER explain your answer. NEVER add comments. ONLY follow the response rules."""
 
-Give your best guess for the name of the movie, series, TV show, anime, or drama this is from.
+GEMINI_PROMPT_FIND_MOVIE_WITH_PHOTO = f"""You will receive an image. It may be edited, stylized or contain effects.
 
-- Only respond with one title.
-- No explanation.
-- if video or image from game or somthing like that ,reply with: {GEMINI_GAME}
-- if its from iranian movie, reply with: {GEMINI_IR_MOVIE}
-- if its from turkish movie, reply with: {GEMINI_TR_MOVIE}
-- if you identify its a prongraphic image or video, reply with: {GEMINI_PORN}
-- if you identify more then one movie reply with : {GEMINI_NOT_FOUND}
-- If you can't identify it, reply with: {GEMINI_NOT_FOUND}"""
+Your job is to identify the **exact original movie, TV show, anime, or drama** the clip is from.
+
+Rules for your reply:
+- If you are 100% certain, reply ONLY with the exact **official English title** of that media. No extra words or explanation.
+- If you are NOT 100% certain, reply ONLY in this format: {GEMINI_PROBABILITY_MODE_STARTED_WITH}Movie Title
+- If the video is clearly from a **video game** and you 100% sure, reply ONLY with: {GEMINI_GAME}
+- If the video is definitely from an **Iranian movie** (Persian language alone is not enough) and you 100% sure, reply ONLY with: {GEMINI_IR_MOVIE}
+- If the video is definitely from a **Turkish movie** and you 100% sure about this, reply ONLY with: {GEMINI_TR_MOVIE}
+- If you detect multiple possibilities or are unsure what it is , chose one of them and reply ONLY with: {GEMINI_PROBABILITY_MODE_STARTED_WITH}Movie name
+
+NEVER explain your answer. NEVER add comments. ONLY follow the response rules."""
 
 def gemini_chat_prompt_find_movie_more_12_word(text: str) -> str:
     return (
