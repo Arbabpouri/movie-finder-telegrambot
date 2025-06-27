@@ -1,8 +1,9 @@
 from telethon.events import NewMessage, CallbackQuery, StopPropagation
 from telethon.custom import Message
+from telethon.types import MessageMediaPhoto
 from buttons.inline_buttons import InlineButtonsData
 from buttons.commands import Commands
-from settings.strings import START_MENU
+from settings.strings import START_MENU, MEDIA_SENDED_NOT_SUPPORT
 from settings.client import client
 from functions.check_user import check_user
 from functions.step_functions import delete_step
@@ -39,6 +40,10 @@ async def check_user_inline(event: CallbackQuery.Event) -> None:
 async def check_user_text(event: Message) -> None:
     
     try:
+        
+        if event.media and (not event.media.video or not isinstance(event.media, MessageMediaPhoto)):
+            await event.reply(MEDIA_SENDED_NOT_SUPPORT)
+            raise StopPropagation
             
         invited_by = None
         text = str(event.message.message)

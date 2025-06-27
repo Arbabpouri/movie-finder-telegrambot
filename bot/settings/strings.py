@@ -23,25 +23,16 @@ async def finded_movie(
     probability_mode: Optional[bool] = False,
     suggestion_mode: Optional[bool] = False,
     ) -> str:
-    
+
     text = ""
-    
-    if probability_mode: 
-        text += "**توصیفت اونقدر دقیق نبود حتما [آموزش کار با توصیف] (https://t.me/WhatsMyMovie/7) رو چک کن ولی نزدیک ترین حدسی که میتونم‌ بزنم‌ اینه 👇🏻**\n\n"
-    if suggestion_mode: 
-        text += "**حتماً، با توجه به سبکی که گفتی میتونم بهت فیلم زیر رو پیشنهاد بدم👇🏻**\n\n"
-    if name: 
-        text += f"**🎬 نام فیلم :** {name}\n"
-    if director: 
-        text += f"**🎭 کارگردان :** {director}\n"
-    if actors: 
-        text += f"**🎭 بازیگران :** {actors}\n"
-    if year: 
-        text += f"**🏗 سال ساخت :** {year}\n"
-    if country: 
-        text += f"**🌏 کشور سازنده : {country}\n"
-    if genre: 
-        text += f"**🔆 ژانر : {genre}\n\n"
+    if probability_mode: text += f"**توصیفت اونقدر دقیق نبود حتما [آموزش کار با توصیف](https://t.me/WhatsMyMovie/7) رو چک کن ولی نزدیک ترین حدسی که میتونم‌ بزنم‌ اینه 👇🏻**\n\n"
+    if suggestion_mode: text += "**حتماً، با توجه به سبکی که گفتی میتونم بهت فیلم زیر رو پیشنهاد بدم👇🏻**\n\n"
+    if name: text += f"**🎬 نام فیلم :** {name}\n"
+    if director: text += f"**🎭 کارگردان :** {director}\n"
+    if actors: text += f"**🎭 بازیگران :** {actors}\n"
+    if year: text += f"**🏗 سال ساخت :** {year}\n"
+    if country: text += f"**🌏 کشور سازنده : {country}\n"
+    if genre: text += f"**🔆 ژانر : {genre}\n\n"
     if discription: 
         t = await translate_to(discription)
         
@@ -93,8 +84,6 @@ def referral_bonus(invited_user_id: int, amount: int) -> str:
 def user_info(user: UserModel) -> str:
     return (
         f"📌 کاربر با ایدی عددی : {user.user_id}\n"
-        f"💰 موجودی : {user.balance}\n"
-        f"⛓ تعداد زیر مجموعه : {len(user.users_referrals)}"
     )
 
 # endregion
@@ -164,4 +153,6 @@ DOWNLOAD_REQUEST = "**عزیزم فعلا قابلیت دانلود مستقیم
 PLEASE_WAIT = "⌛️"
 LARGE_SIZE = f"🎍 حجم فایل ارسالی زیاد است, حداکثر حجم باید {DEFAULT_FILE_SIZE} مگابایت باشد"
 LIMIT_FINISHED = "🎨 الان میتوانید ارسال کنید"
+MEDIA_SENDED_NOT_SUPPORT = "**محتوای ارسالی در حال حاضر پشتیبانی نمیشود ♥️**"
+
 # endregion
