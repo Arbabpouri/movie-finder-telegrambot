@@ -20,12 +20,14 @@ async def finded_movie(
     country: str | None = None, 
     genre: str | None = None, 
     discription: str | None = None,
-    probability_mode: Optional[bool] = False,
+    probability_about_mode: Optional[bool] = False,
+    probability_media_mode: Optional[bool] = False,
     suggestion_mode: Optional[bool] = False,
     ) -> str:
 
     text = ""
-    if probability_mode: text += f"**توصیفت اونقدر دقیق نبود حتما [آموزش کار با توصیف](https://t.me/WhatsMyMovie/7) رو چک کن ولی نزدیک ترین حدسی که میتونم‌ بزنم‌ اینه 👇🏻**\n\n"
+    if probability_about_mode: text += f"**توصیفت اونقدر دقیق نبود حتما [آموزش کار با توصیف](https://t.me/WhatsMyMovie/7) رو چک کن ولی نزدیک ترین حدسی که میتونم‌ بزنم‌ اینه 👇🏻**\n\n"
+    if probability_media_mode: text += "**ویدیو یا عکسی که ارسال کردی رو نتونستم با فیلمی توی دیتابیسم تطابق بدم ولی نزدیک ترین حدسم اینه 👇🏻**\n\n"
     if suggestion_mode: text += "**حتماً، با توجه به سبکی که گفتی میتونم بهت فیلم زیر رو پیشنهاد بدم👇🏻**\n\n"
     if name: text += f"**🎬 نام فیلم :** {name}\n"
     if director: text += f"**🎭 کارگردان :** {director}\n"

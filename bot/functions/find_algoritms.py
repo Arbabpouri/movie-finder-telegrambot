@@ -42,7 +42,8 @@ from settings.config import (
     GEMINI_PROMPT_FIND_MOVIE_WITH_VIDEO,
     GEMINI_PROMPT_FIND_MOVIE_WITH_PHOTO,
     GEMINI_SUGGESTION_MODE_STARTED_WITH,
-    GEMINI_PROBABILITY_MODE_STARTED_WITH
+    GEMINI_ABOUT_PROBABILITY_MODE_STARTED_WITH,
+    GEMINI_MEDIA_PROBABILITY_MODE_STARTED_WITH
 )
 # endregion
 
@@ -50,7 +51,12 @@ from settings.config import (
 
 # region functions
 
-async def find_movie_info_with_name(movie_name: str, probability_mode: Optional[bool] = False, suggestion_mode: Optional[bool] = False) -> str | None:
+async def find_movie_info_with_name(
+    movie_name: str,
+    probability_about_mode: Optional[bool] = False,
+    probability_media_mode: Optional[bool] = False,
+    suggestion_mode: Optional[bool] = False
+    ) -> str | None:
     try:
         
         with SessionLocal() as session:
@@ -62,7 +68,8 @@ async def find_movie_info_with_name(movie_name: str, probability_mode: Optional[
                     name=movie_name, 
                     year=movie.year, 
                     discription=movie.discription, 
-                    probability_mode=probability_mode, 
+                    probability_about_mode=probability_about_mode,
+                    probability_media_mode=probability_media_mode,
                     suggestion_mode=suggestion_mode,
                 )
                 
@@ -77,7 +84,13 @@ async def find_movie_info_with_name(movie_name: str, probability_mode: Optional[
             movie_model = MovieInfoModel(name=clean_string(movie_name), discription=movie_info)
             session.add(movie_model)
             session.commit()
-            return await finded_movie(name=movie_name, discription=movie_info, probability_mode=probability_mode, suggestion_mode=suggestion_mode)
+            return await finded_movie(
+                name=movie_name, 
+                discription=movie_info,
+                probability_about_mode=probability_about_mode,
+                probability_media_mode=probability_media_mode, 
+                suggestion_mode=suggestion_mode
+            )
     
     
     except Exception as e:
@@ -126,8 +139,8 @@ async def find_movie_with_about(text: str, words_more_limit: Optional[bool] = Fa
             movie_name = movie_name.replace(GEMINI_SUGGESTION_MODE_STARTED_WITH, "")
             return await find_movie_info_with_name(movie_name=movie_name, suggestion_mode=True)
         
-        elif movie_name.startswith(GEMINI_PROBABILITY_MODE_STARTED_WITH):
-            movie_name = movie_name.replace(GEMINI_PROBABILITY_MODE_STARTED_WITH, "")
+        elif movie_name.startswith(GEMINI_ABOUT_PROBABILITY_MODE_STARTED_WITH):
+            movie_name = movie_name.replace(GEMINI_ABOUT_PROBABILITY_MODE_STARTED_WITH, "")
             return await find_movie_info_with_name(movie_name=movie_name, probability_mode=True)
         
         else:
@@ -155,7 +168,7 @@ async def find_movie_with_media(media: str, is_photo: Optional[bool] = False) ->
                 return None
         
             movie_name = await gemini_find_movie(file_path=speed_up_media, text=GEMINI_PROMPT_FIND_MOVIE_WITH_VIDEO)
-
+        
         if movie_name:
             
             if movie_name == GEMINI_IR_MOVIE:
@@ -170,9 +183,9 @@ async def find_movie_with_media(media: str, is_photo: Optional[bool] = False) ->
             elif movie_name == GEMINI_GAME:
                 return FIND_GAME
             
-            elif movie_name.startswith(GEMINI_PROBABILITY_MODE_STARTED_WITH):
-                movie_name = movie_name.replace(GEMINI_PROBABILITY_MODE_STARTED_WITH, "")
-                return await find_movie_info_with_name(movie_name=movie_name, probability_mode=True)
+            elif movie_name.startswith(GEMINI_MEDIA_PROBABILITY_MODE_STARTED_WITH):
+                movie_name = movie_name.replace(GEMINI_MEDIA_PROBABILITY_MODE_STARTED_WITH, "")
+                return await find_movie_info_with_name(movie_name=movie_name, probability_media_mode=True)
             
             else:
                 return await find_movie_info_with_name(movie_name=movie_name)

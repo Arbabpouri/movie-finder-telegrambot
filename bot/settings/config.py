@@ -17,8 +17,8 @@ MEDIA_PATH = 'media'
 
 # region instagram
 
-INSTAGRAM_USERNAME = "mmddalghak"
-INSTAGRAM_PASSWORD = "kiArash12345"
+INSTAGRAM_USERNAME = ""
+INSTAGRAM_PASSWORD = ""
 PROXYS = {
     
 }
@@ -75,7 +75,9 @@ GEMINI_THANKS_REQ = "THX"
 GEMINI_BAD_FIND = "BF"
 GEMINI_FINE_RESPONSE = "FI"
 GEMINI_SUGGESTION_MODE_STARTED_WITH = "Xxxx: "
-GEMINI_PROBABILITY_MODE_STARTED_WITH = "Possibly: "
+GEMINI_ABOUT_PROBABILITY_MODE_STARTED_WITH = "Tttt: "
+GEMINI_MEDIA_PROBABILITY_MODE_STARTED_WITH = "Vvvv: "
+
 
 GEMINI_PROMPT_FIND_MOVIE_WITH_VIDEO = f"""You will receive a short video clip. It may be edited, stylized, slowed down, sped up, or contain effects.
 
@@ -83,11 +85,11 @@ Your job is to identify the **exact original movie, TV show, anime, or drama** t
 
 Rules for your reply:
 - If you are 100% certain, reply ONLY with the exact **official English title** of that media. No extra words or explanation.
-- If you are NOT 100% certain, reply ONLY in this format: {GEMINI_PROBABILITY_MODE_STARTED_WITH}Movie Title
+- If you are NOT 100% certain, reply ONLY in this format: {GEMINI_MEDIA_PROBABILITY_MODE_STARTED_WITH}Movie Title
 - If the video is clearly from a **video game** and you 100% sure, reply ONLY with: {GEMINI_GAME}
 - If the video is definitely from an **Iranian movie** (Persian language alone is not enough) and you 100% sure, reply ONLY with: {GEMINI_IR_MOVIE}
 - If the video is definitely from a **Turkish movie** and you 100% sure about this, reply ONLY with: {GEMINI_TR_MOVIE}
-- If you detect multiple possibilities or are unsure what it is , chose one of them and reply ONLY with: {GEMINI_PROBABILITY_MODE_STARTED_WITH}Movie name
+- If you detect multiple possibilities or are unsure what it is , chose one of them and reply ONLY with: {GEMINI_MEDIA_PROBABILITY_MODE_STARTED_WITH}Movie name
 
 NEVER explain your answer. NEVER add comments. ONLY follow the response rules."""
 
@@ -97,11 +99,11 @@ Your job is to identify the **exact original movie, TV show, anime, or drama** t
 
 Rules for your reply:
 - If you are 100% certain, reply ONLY with the exact **official English title** of that media. No extra words or explanation.
-- If you are NOT 100% certain, reply ONLY in this format: {GEMINI_PROBABILITY_MODE_STARTED_WITH}Movie Title
+- If you are NOT 100% certain, reply ONLY in this format: {GEMINI_MEDIA_PROBABILITY_MODE_STARTED_WITH}Movie Title
 - If the video is clearly from a **video game** and you 100% sure, reply ONLY with: {GEMINI_GAME}
 - If the video is definitely from an **Iranian movie** (Persian language alone is not enough) and you 100% sure, reply ONLY with: {GEMINI_IR_MOVIE}
 - If the video is definitely from a **Turkish movie** and you 100% sure about this, reply ONLY with: {GEMINI_TR_MOVIE}
-- If you detect multiple possibilities or are unsure what it is , chose one of them and reply ONLY with: {GEMINI_PROBABILITY_MODE_STARTED_WITH}Movie name
+- If you detect multiple possibilities or are unsure what it is , chose one of them and reply ONLY with: {GEMINI_MEDIA_PROBABILITY_MODE_STARTED_WITH}Movie name
 
 NEVER explain your answer. NEVER add comments. ONLY follow the response rules."""
 
@@ -116,7 +118,7 @@ You are a movie-identification assistant. The user provides vague, partial, or f
 Return the movie name if you are 100% confident(only full movie name without explanation)
 
 
-If Not 100% confident, respond with: {GEMINI_PROBABILITY_MODE_STARTED_WITH}Movie Name
+If Not 100% confident, respond with: {GEMINI_ABOUT_PROBABILITY_MODE_STARTED_WITH}Movie Name
 
 If the movie description is 100% Iranian, respond only with: {GEMINI_IR_MOVIE}.
 Do NOT return the movie name or any other information.
@@ -182,7 +184,7 @@ You are a movie-identification assistant. The user provides vague, partial, or f
 Return the movie name if you are 100% confident(only full movie name without explanation)
 
 
-If Not 100% confident, respond with: {GEMINI_PROBABILITY_MODE_STARTED_WITH}Movie Name
+If Not 100% confident, respond with: {GEMINI_ABOUT_PROBABILITY_MODE_STARTED_WITH}Movie Name
 
 If the movie description is 100% Iranian, respond only with: {GEMINI_IR_MOVIE}.
 Do NOT return the movie name or any other information.
