@@ -167,6 +167,7 @@ class InstagramV1:
     async def download_post(self) -> str | None:
         
         try:
+            media_type = None
             
             if not self.__post:
                 return None
@@ -188,15 +189,19 @@ class InstagramV1:
                 
                 if media_downloaded.status_code != 200:
                     return None
-                
-                media_path = f"{MEDIA_PATH}/{self.shortcode}.{'mp4' if media_type == 'video' else 'jpg'}"
+                media_type = 'mp4' if media_type == 'video' else 'jpg'
+                media_path = f"{MEDIA_PATH}/{self.shortcode}.{media_type}"
                 with open(media_path, "wb") as media_file:
                     media_file.write(media_downloaded.content)
                 
                 return media_path
         
         except Exception as e:
+            if media_type and os.path.exists(fr"{MEDIA_PATH}/{self.shortcode}.{media_type}"):
+                os.remove(fr"{MEDIA_PATH}/{self.shortcode}.{media_type}")
+            
             print("error in InstagramV1.download_post method : ", e)
+            return None
     
     
     async def get_caption(self) -> str | None:
@@ -209,4 +214,3 @@ class InstagramV1:
             print("error in InstagramV1.get_caption method : ", e)
             return None
         
-

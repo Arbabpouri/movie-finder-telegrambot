@@ -141,7 +141,7 @@ async def find_movie_with_about(text: str, words_more_limit: Optional[bool] = Fa
         
         elif movie_name.startswith(GEMINI_ABOUT_PROBABILITY_MODE_STARTED_WITH):
             movie_name = movie_name.replace(GEMINI_ABOUT_PROBABILITY_MODE_STARTED_WITH, "")
-            return await find_movie_info_with_name(movie_name=movie_name, probability_mode=True)
+            return await find_movie_info_with_name(movie_name=movie_name, probability_about_mode=True)
         
         else:
             return await find_movie_info_with_name(movie_name=movie_name)
@@ -151,12 +151,14 @@ async def find_movie_with_about(text: str, words_more_limit: Optional[bool] = Fa
         return None
 
 
-async def find_movie_with_media(media: str, is_photo: Optional[bool] = False) -> str | None:
+async def find_movie_with_media(media: str) -> str | None:
     
     try:
         
         speed_up_media = None
         movie_name = None
+        
+        is_photo = True if media.endswith(('png', 'jpg')) else False
         
         if is_photo:
             movie_name = await gemini_find_movie(file_path=media, text=GEMINI_PROMPT_FIND_MOVIE_WITH_PHOTO)
@@ -199,7 +201,7 @@ async def find_movie_with_media(media: str, is_photo: Optional[bool] = False) ->
     
     finally:
         
-        if speed_up_media and os.path.exists(speed_up_media):
+        if speed_up_media and media != speed_up_media and os.path.exists(speed_up_media):
             os.remove(speed_up_media)
 
 
