@@ -53,7 +53,7 @@ async def get_media_for_find(event: Message) -> None:
             media = await client.download_media(event.message, file=MEDIA_PATH)
             find = await find_movie_with_media(media=media)
             
-            await event.reply(find if find else MOVIE_NOT_FOUND ,link_preview=False)
+            await event.reply(find.TEXT_RESPONSE if find.TEXT_RESPONSE else MOVIE_NOT_FOUND ,link_preview=False, parse_mode='markdown', buttons=find.BUTTONS)
                 
             user.last_use = time() + 10
             session.commit()

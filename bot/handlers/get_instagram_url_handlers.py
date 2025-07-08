@@ -9,7 +9,7 @@ from telethon.types import PeerChannel, MessageMediaDocument
 from buttons.inline_buttons import InlineButtons
 from functions.filters_functions import filter_user_move, filter_check_movie
 from functions.step_functions import Parts, set_step, delete_step
-from functions.find_algoritms import find_movie_with_media, find_movie_with_caption_hashtag
+from functions.find_algoritms import find_movie_with_media, find_movie_with_caption_hashtag, FindMovieResponse
 from apis.downloaders.instagram import InstagramV1
 from settings.client import client
 from settings.strings import MEDIA_NOT_FOUND, PLEASE_WAIT, time_limit, LIMIT_FINISHED, LARGE_SIZE, OTHER_URL_ERROR
@@ -68,27 +68,35 @@ async def get_insta_url(event: Message) -> None:
                 return
             
             caption = await insta.get_caption()
-            movie_info = None
+            movie_info = FindMovieResponse()
             if caption:
                 movie_info = await find_movie_with_caption_hashtag(caption=caption)
             
             media = await insta.download_post()
             
-            if not media:
-                await event.reply(movie_info if movie_info else MEDIA_NOT_FOUND)
+            if not media and movie_info:
+                await event.reply(movie_info.TEXT_RESPONSE if movie_info.TEXT_RESPONSE else MEDIA_NOT_FOUND, buttons=movie_info.BUTTONS)
             else:
                 
-                if not movie_info:
+                if not movie_info or not movie_info.TEXT_RESPONSE:
                     movie_info = await find_movie_with_media(media=media)
-                    if not movie_info:
-                        movie_info = MEDIA_NOT_FOUND
+                    if not movie_info.TEXT_RESPONSE:
+                        movie_info.TEXT_RESPONSE = MEDIA_NOT_FOUND
 
-                msg_saved = await client.send_file(PeerChannel(MEDIA_CHANNEL), file=media, caption=movie_info)
+                msg_saved = await client.send_file(PeerChannel(MEDIA_CHANNEL), file=media, caption=movie_info.TEXT_RESPONSE)
+                
                 obj = MovieModel(url=url, msg_id=msg_saved.id)
                 session.add(obj)
+                
                 user.last_use = time() + 10
+                
                 session.commit()
-                await client.send_message(event.chat_id, msg_saved, buttons=InlineButtons.check_movie(obj.id))   
+                
+                await client.send_message(
+                    event.chat_id, 
+                    msg_saved, 
+                    buttons=InlineButtons.check_movie(obj.id) if not movie_info.BUTTONS else [InlineButtons.check_movie(obj.id), movie_info.BUTTONS]
+                )
     
     except Exception as e:
         print("error in get_insta_url handler : ", e)
@@ -115,7 +123,6 @@ async def other_url(event: Message) -> None:
 
 
 # endregion
-
 
 # region CallBackQuery Handlers
 
@@ -162,9 +169,13 @@ async def check_agien_movie(event: CallbackQuery.Event) -> None:
                 
                 find = await find_movie_with_media(media)
                 
-                if find:
-                    msg_saved = await client.send_file(PeerChannel(MEDIA_CHANNEL), message, caption=find)
-                    await client.send_message(event.chat_id, msg_saved, buttons=InlineButtons.check_movie(msg_saved.id))
+                if find.TEXT_RESPONSE:
+                    msg_saved = await client.send_file(PeerChannel(MEDIA_CHANNEL), message, caption=find.TEXT_RESPONSE)
+                    await client.send_message(
+                        event.chat_id, 
+                        msg_saved, 
+                        buttons=InlineButtons.check_movie(msg_saved.id) if not find.BUTTONS else [InlineButtons.check_movie(msg_saved.id), find.BUTTONS]
+                    )
                     if movie:
                         movie.msg_id = msg_saved.id
                 else:

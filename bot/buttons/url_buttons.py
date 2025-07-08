@@ -5,12 +5,11 @@ from settings.database import ChannelModel
 
 
 class UrlButtonString:
-    pass
+    DOWNLOAD_MOVIES = "🍿 دانلود فیلم"
 
 
 class UrlButtons:
     
-
     @staticmethod
     async def channels_locked(channels: list[ChannelModel], invited_user_id: int | None = None):
                 
@@ -31,3 +30,12 @@ class UrlButtons:
         )
 
         return buttons
+
+    @staticmethod
+    def download_movie(url: str):
+        return (
+            (
+                Button.url(text=UrlButtonString.DOWNLOAD_MOVIES, url=url),
+            ),
+        )
+        

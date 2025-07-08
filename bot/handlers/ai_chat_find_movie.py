@@ -54,7 +54,7 @@ async def ai_chat_find_movie(event: Message) -> None:
             
             find = await find_movie_with_about(text=text, words_more_limit=True if len(text.split(" ")) > GEMINI_WORDS_LIMIT_NUM else False)
             
-            await event.reply(find if find else MOVIE_NOT_FOUND ,link_preview=False, parse_mode='markdown')
+            await event.reply(find.TEXT_RESPONSE if find.TEXT_RESPONSE else MOVIE_NOT_FOUND ,link_preview=False, parse_mode='markdown', buttons=find.BUTTONS)
             
     except Exception as e:
         print(e)

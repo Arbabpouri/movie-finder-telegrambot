@@ -64,8 +64,7 @@ class BackToEnum(IntEnum):
 
 # All Inline Button
 class InlineButtons:
-    
-    
+        
     @staticmethod
     async def channels_panel(channels: list[ChannelModel]):
         
@@ -92,12 +91,10 @@ class InlineButtons:
         )
         return buttons
 
-
     @staticmethod
     def check_joined(user_id: int | None = None):
         return Button.inline(text=InlineButtonString.JOINED_IN_CHANNEL, data=InlineButtonsData.joined_in_channel(user_id))
-    
-    
+        
     @staticmethod
     def back_to(back_to: BackToEnum):
         
@@ -118,10 +115,11 @@ class InlineButtons:
         
         return Button.inline(text=text, data=data)
 
-
     @staticmethod
     def check_movie(movie_id: int):
-        return (Button.inline(text=InlineButtonString.CHECK_MOVIE, data=InlineButtonsData.check_movie(movie_id)), )
+        return (
+            Button.inline(text=InlineButtonString.CHECK_MOVIE, data=InlineButtonsData.check_movie(movie_id)), 
+        )
 
 
     ADMIN_PANEL = (
@@ -138,7 +136,6 @@ class InlineButtons:
         ),
     )
 
-
     ADMIN_SETTING = (
         (
             Button.inline(text=InlineButtonString.ADD_ADMIN, data=InlineButtonsData.ADD_ADMIN),
@@ -151,7 +148,6 @@ class InlineButtons:
             back_to(back_to=BackToEnum.ADMIN_PANEL),
         )
     )
-
 
     USER_SETTING = (
         (
@@ -166,7 +162,6 @@ class InlineButtons:
         )
     )
 
-
     SEND_PANEL = (
         (
             Button.inline(text=InlineButtonString.SEND_TO_USER, data=InlineButtonsData.SEND_TO_USER),
@@ -177,12 +172,11 @@ class InlineButtons:
         )
     )
 
-
     CANCEL_ADMIN = (
         Button.inline(text=InlineButtonString.BACK, data=InlineButtonsData.CANCEL_ADMIN),
     )
-
     
     CANCEL_USER = (
         Button.inline(text=InlineButtonString.BACK, data=InlineButtonsData.CANCEL_USER),
     )
+    

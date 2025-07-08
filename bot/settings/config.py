@@ -9,11 +9,11 @@ BOT_USERNAME = "WhatsMyMovieBot"  # Without @, example Folabetbot
 DEFAULT_ADMINS_USER_ID = {2056493966 } # set data type
 CREATOR_USER_ID = 2056493966
 DEFAULT_SUPPORT_CHANNEL_URL = "t.me/ModernYar" # url form, not username
-MEDIA_CHANNEL = 2541475045
+MEDIA_CHANNEL = 2552559419
 DEFAULT_FILE_SIZE = 20  # Mb
 TEXT_MAX_LENGTH = 200
 MEDIA_PATH = 'media'
-
+DOWNLOAD_MOVIES_API_URL = "https://127.0.0.1:8000/movie/"
 
 # region instagram
 
