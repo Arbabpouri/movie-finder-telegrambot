@@ -23,7 +23,7 @@ async def bot_status(event: CallbackQuery.Event) -> None:
             users_num = session.query(UserModel).count()
             channels_num = session.query(ChannelModel).count()
             
-            await event.answer(bot_stats(users=users_num, channels=channels_num))
+            await event.edit(bot_stats(users=users_num, channels=channels_num))
         
     finally:
         raise StopPropagation
