@@ -33,9 +33,7 @@ class UrlButtons:
 
     @staticmethod
     def download_movie(url: str):
-        return (
-            (
-                Button.url(text=UrlButtonString.DOWNLOAD_MOVIES, url=url),
-            ),
-        )
+        return [
+            Button.url(text=UrlButtonString.DOWNLOAD_MOVIES, url=url),
+        ]
         

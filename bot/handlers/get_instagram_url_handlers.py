@@ -95,7 +95,7 @@ async def get_insta_url(event: Message) -> None:
                 await client.send_message(
                     event.chat_id, 
                     msg_saved, 
-                    buttons=InlineButtons.check_movie(obj.id) if not movie_info.BUTTONS else [InlineButtons.check_movie(obj.id), movie_info.BUTTONS]
+                    buttons=InlineButtons.check_movie(obj.id) if not movie_info.BUTTONS else (InlineButtons.check_movie(obj.id), movie_info.BUTTONS,)
                 )
     
     except Exception as e:

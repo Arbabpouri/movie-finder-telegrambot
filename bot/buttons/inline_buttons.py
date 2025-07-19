@@ -117,9 +117,9 @@ class InlineButtons:
 
     @staticmethod
     def check_movie(movie_id: int):
-        return (
+        return [
             Button.inline(text=InlineButtonString.CHECK_MOVIE, data=InlineButtonsData.check_movie(movie_id)), 
-        )
+        ]
 
 
     ADMIN_PANEL = (
