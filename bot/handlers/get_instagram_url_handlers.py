@@ -7,13 +7,15 @@ from telethon.events import NewMessage, StopPropagation, CallbackQuery
 from telethon.custom import Message
 from telethon.types import PeerChannel, MessageMediaDocument
 from buttons.inline_buttons import InlineButtons
+from buttons.url_buttons import UrlButtons
 from functions.filters_functions import filter_user_move, filter_check_movie
 from functions.step_functions import Parts, set_step, delete_step
 from functions.find_algoritms import find_movie_with_media, find_movie_with_caption_hashtag, FindMovieResponse
+from apis.get_dl_url.scrap_dl_movie_api import check_dl_urls
 from apis.downloaders.instagram import InstagramV1
 from settings.client import client
 from settings.strings import MEDIA_NOT_FOUND, PLEASE_WAIT, time_limit, LIMIT_FINISHED, LARGE_SIZE, OTHER_URL_ERROR
-from settings.database import SessionLocal, MovieModel, UserModel
+from settings.database import SessionLocal, MovieModel, UserModel, MovieInfoModel
 from settings.config import MEDIA_CHANNEL, DEFAULT_FILE_SIZE, MEDIA_PATH
 
 # endregion
@@ -53,8 +55,22 @@ async def get_insta_url(event: Message) -> None:
             if obj:
                 
                 get_msg = await client.get_messages(PeerChannel(MEDIA_CHANNEL), ids=obj.msg_id)
+
                 if get_msg:
-                    await client.send_message(event.chat_id, get_msg, buttons=InlineButtons.check_movie(obj.id))
+                    
+                    
+                    buttons = [InlineButtons.check_movie(obj.id), ]
+                    movie_name = obj.movie_info.name if obj.movie_info else None
+
+                    if movie_name:
+
+                        movie_download_urls = await check_dl_urls(movie_name=movie_name)
+                    
+                        if movie_download_urls:
+
+                            buttons.append(UrlButtons.download_movie(movie_download_urls))
+                        
+                    await client.send_message(event.chat_id, get_msg, buttons=buttons)
                     return
                 
                 session.delete(obj)
@@ -86,6 +102,14 @@ async def get_insta_url(event: Message) -> None:
                 msg_saved = await client.send_file(PeerChannel(MEDIA_CHANNEL), file=media, caption=movie_info.TEXT_RESPONSE)
                 
                 obj = MovieModel(url=url, msg_id=msg_saved.id)
+                
+                if movie_info.MOVIE_NAME:
+
+                    info = session.query(MovieInfoModel).filter_by(name=movie_info.MOVIE_NAME).first()
+                    if info:
+
+                        obj.movie_info = info
+                
                 session.add(obj)
                 
                 user.last_use = time() + 10

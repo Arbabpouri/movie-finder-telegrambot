@@ -76,7 +76,7 @@ async def find_movie_info_with_name(
         
         with SessionLocal() as session:
             
-            movie = session.query(MovieInfoModel).filter_by(name=clean_string(movie_name)).first()
+            movie = session.query(MovieInfoModel).filter_by(name=movie_name).first()
 
             if movie:
                 return FindMovieResponse(
@@ -100,7 +100,7 @@ async def find_movie_info_with_name(
             if not movie_info:
                 return FindMovieResponse(MOVIE_NAME=movie_name, TEXT_RESPONSE=await get_movie_info(movie_name=movie_name), BUTTONS=buttons)
             
-            movie_model = MovieInfoModel(name=clean_string(movie_name), discription=movie_info)
+            movie_model = MovieInfoModel(name=movie_name, discription=movie_info)
             session.add(movie_model)
             session.commit()
             
