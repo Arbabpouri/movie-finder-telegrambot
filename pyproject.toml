@@ -5,7 +5,9 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "aiohttp>=3.14.1",
     "alembic>=1.18.5",
+    "google-genai>=2.12.1",
     "openai>=2.46.0",
     "sqlalchemy>=2.0.51",
     "telethon>=1.44.0",
