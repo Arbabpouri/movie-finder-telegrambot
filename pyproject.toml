@@ -1,0 +1,12 @@
+[project]
+name = "movie-finder-telegrambot"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "alembic>=1.18.5",
+    "openai>=2.46.0",
+    "sqlalchemy>=2.0.51",
+    "telethon>=1.44.0",
+]
