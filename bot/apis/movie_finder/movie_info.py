@@ -1,6 +1,7 @@
 import aiohttp
 from settings.strings import finded_movie
-from settings.config import GPT_MODEL_CHEAP, gpt_prompt_movie_info, gemini_chat_prompt_movie_info
+from settings.config import settings
+from settings.prompts import prompts
 from settings.database import SessionLocal, MovieInfoModel
 from apis.ai_chat.gpt_chat import chat_chat_gpt
 from apis.ai_chat.gemini_chat import chat_gemini
@@ -64,15 +65,13 @@ async def get_movie_info(movie_name: str) -> str:
                     
                     else:
                         
-                        discription = await chat_gemini(
-                            text=gemini_chat_prompt_movie_info(movie_name=movie_name),
-                        )
+                        discription = await chat_gemini(text=prompts.gemini_prompt_movie_info(movie_name=movie_name))
                         
                         if not discription:
                         
                             discription = await chat_chat_gpt(
-                                text=gpt_prompt_movie_info(movie_name=movie_name),
-                                model=GPT_MODEL_CHEAP
+                                text=prompts.openai_prompt_movie_info(movie_name=movie_name),
+                                model=settings.GPT_MODEL_CHEAP
                             )
                         
                         if discription:
