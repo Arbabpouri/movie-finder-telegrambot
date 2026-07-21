@@ -1,6 +1,6 @@
 from sqlalchemy.orm import sessionmaker, DeclarativeBase, mapped_column, Mapped
 from sqlalchemy import create_engine
-from settings.config import DEFAULT_ADMINS_USER_ID
+from settings.config import settings
 
 SQLALCHEMY_DATABASE_URL = "sqlite:///./database.db"
 # SQLALCHEMY_DATABASE_URL = "postgresql://user:password@postgresserver/db"
@@ -22,7 +22,7 @@ def default_data() -> None:
 
     with SessionLocal() as session:
 
-        for admin in DEFAULT_ADMINS_USER_ID:
+        for admin in settings.DEFAULT_ADMINS_USER_ID:
             user = session.query(UserModel).filter_by(user_id=admin).first()
             if not user:
                 session.add(UserModel(user_id=admin, is_admin=True))
