@@ -11,8 +11,10 @@ from pydantic import (
     model_validator,
 )
 
+__all__ = ['settings']
 
-class Settings(BaseSettings):
+
+class _Settings(BaseSettings):
     
     model_config = SettingsConfigDict(env_file='.env', env_file_encoding='utf-8')
     
@@ -119,7 +121,7 @@ class Settings(BaseSettings):
         return v
     
     @model_validator(mode='after')
-    def replace_all_env_vars(self) -> 'Settings':
+    def replace_all_env_vars(self) -> '_Settings':
         """
         Replaces all {$variable} placeholders in all string fields with their actual values.
         Example: "Hello {$USER_NAME}" -> "Hello John" if USER_NAME="John"
@@ -146,4 +148,4 @@ class Settings(BaseSettings):
     # endregion
 
 
-settings = Settings()
+settings = _Settings()
