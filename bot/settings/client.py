@@ -1,9 +1,9 @@
 from telethon import TelegramClient
-from settings.config import API_HASH, API_ID, SESSION_NAME, BOT_TOKEN
+from settings.config import settings
 
 
 client = TelegramClient(
-    session=SESSION_NAME,
-    api_id=API_ID,
-    api_hash=API_HASH
-).start(bot_token=BOT_TOKEN)
+    session=f"{settings.SESSION_PATH.get_secret_value()}/{settings.SESSION_NAME.get_secret_value()}",
+    api_id=settings.API_ID,
+    api_hash=settings.API_HASH.get_secret_value()
+).start(bot_token=settings.BOT_TOKEN.get_secret_value())
