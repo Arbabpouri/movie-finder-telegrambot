@@ -1,14 +1,16 @@
 from openai import AsyncOpenAI
-from settings.config import GPT_API_KEY, gpt_prompt_find_movie, GPT_NOT_FOUND
+from settings.config import settings
+from settings.prompts import prompts
+
 
 async def chat_chat_gpt(text: str, model: str) -> str | None:
 
     try:
 
-        if GPT_API_KEY:
+        if api_key := settings.OPENAI_API_KEY.get_secret_value():
             
             client = AsyncOpenAI(
-                api_key=GPT_API_KEY,
+                api_key=api_key,
             )
 
             completion = await client.chat.completions.create(
@@ -17,13 +19,13 @@ async def chat_chat_gpt(text: str, model: str) -> str | None:
                     {"role": "system", "content": "You are a helpful assistant."},
                     {
                         "role": "user",
-                        "content": gpt_prompt_find_movie(text)
+                        "content": prompts.openai_prompt_find_movie(text=text)
                     },
                 ]
             )
 
             if content := completion.choices[0].message.content:
-                if content and content.strip() == GPT_NOT_FOUND:
+                if content and content.strip() == settings.OPENAI_NOT_FOUND:
                     return None
                 return content
     
