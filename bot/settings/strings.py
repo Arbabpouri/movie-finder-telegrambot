@@ -2,7 +2,8 @@ from googletrans import Translator
 from typing import Iterable, Optional
 from models.channel_model import ChannelModel
 from models.user_model import UserModel
-from settings.config import DEFAULT_FILE_SIZE, BOT_USERNAME , TEXT_MAX_LENGTH
+from settings.config import settings
+from settings.client import bot_info
 
 # region functions
 
@@ -40,7 +41,7 @@ async def finded_movie(
         
         text += f"\n**📜 توضیحات : **{t if t else discription}\n\n"
         
-    text += f"@{BOT_USERNAME}"
+    text += f"@{bot_info.username}"
         
     return text
 
@@ -130,7 +131,7 @@ ENTER_NUMBER = "⛔ فقط مقدار عددی وارد کنید ⛔"
 BOT_NOT_ADMIN = "🤖 ربات ادمین نیست"
 ERROR = "⁉💔 مشکلی پیش امد لطفا مجدد تلاش کنید و اگر چندمین بار است این پیام را میبینید به برنامه نویس گزارش کنید"
 UPDATED = "💥 اپدیت شد"
-TEXT_IS_LONG = f"❌ تعداد کاراکتر های ارسالی زیاد است لطفا کوتاه تر کنید\nحداکثر کاراکتر مجاز {TEXT_MAX_LENGTH} کاراکتر است"
+TEXT_IS_LONG = f"❌ تعداد کاراکتر های ارسالی زیاد است لطفا کوتاه تر کنید\nحداکثر کاراکتر مجاز {settings.TEXT_MAX_LENGTH} کاراکتر است"
 ENTER_MESSAGE = "💎 لطفا پیام خود را ارسال کنید"
 SENDING = "📌 درحال ارسال . . ."
 CHANNEL_ALREADY_EXIST = "⚠ این کانال وجود دارد لطفا کانال دیگری را ارسال کنید"
@@ -153,7 +154,7 @@ NO_THANKS_LIST = (
 )
 DOWNLOAD_REQUEST = "**عزیزم فعلا قابلیت دانلود مستقیم از ربات فراهم نیست ولی بزودی میتونید لینک مستقیم دانلود رو بگیرید 🙂**"
 PLEASE_WAIT = "⌛️"
-LARGE_SIZE = f"🎍 حجم فایل ارسالی زیاد است, حداکثر حجم باید {DEFAULT_FILE_SIZE} مگابایت باشد"
+LARGE_SIZE = f"🎍 حجم فایل ارسالی زیاد است, حداکثر حجم باید {settings.DEFAULT_FILE_SIZE_MB} مگابایت باشد"
 LIMIT_FINISHED = "🎨 الان میتوانید ارسال کنید"
 MEDIA_SENDED_NOT_SUPPORT = "**درحال حاظر فقط ویدیو و عکس و ریلز پشتیبانی میشود ♥️**"
 
