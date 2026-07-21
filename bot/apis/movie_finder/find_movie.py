@@ -1,7 +1,7 @@
 import aiohttp
 import json
 from settings.strings import finded_movie, MOVIE_NOT_FOUND
-from settings.config import gemini_chat_prompt_movie_info
+from settings.prompts import prompts
 from apis.ai_chat.gemini_chat import chat_gemini
 
 
@@ -45,6 +45,7 @@ async def find_movie(media_dir: str) -> str | None:
                 
                 if data:
                     result = json.loads(data)
+                    movie_name = result.get('name', None)
                     return await finded_movie(
                         name=result.get('name', None),
                         # director=result.get('director', None),
@@ -52,7 +53,7 @@ async def find_movie(media_dir: str) -> str | None:
                         # year=result.get('year', None),
                         # country=result.get('country', None),
                         # genre=result.get('genre', None)
-                        discription=await chat_gemini(text=gemini_chat_prompt_movie_info(result.get('name', None))),
+                        discription=await chat_gemini(text=prompts.gemini_prompt_movie_info(movie_name=movie_name)),
                     ) + ".."
                 
 
