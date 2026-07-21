@@ -4,7 +4,7 @@ import httpx
 import instaloader
 from instaloader import Post
 from urllib import parse
-from settings.config import MEDIA_PATH, INSTAGRAM_USERNAME, INSTAGRAM_PASSWORD, PROXYS, INSTAGRAMV1_API_KEY
+from settings.config import settings
     
 
 class InstagramOrginal:
@@ -29,26 +29,25 @@ class InstagramOrginal:
         
     )
 
-        if PROXYS:
-            self.__insta_client.context._session.proxies.update(PROXYS)
+        if settings.PROXYS:
+            self.__insta_client.context._session.proxies.update(settings.PROXYS)
             self.__insta_client.context._session.verify = False
 
 
-        if os.path.exists(fr"{INSTAGRAM_USERNAME}.session"):
+        if os.path.exists(fr"{settings.INSTAGRAM_USERNAME.get_secret_value()}.session"):
 
-            self.__insta_client.load_session_from_file(username=INSTAGRAM_USERNAME, filename=fr"{INSTAGRAM_USERNAME}.session")
+            self.__insta_client.load_session_from_file(username=settings.INSTAGRAM_USERNAME.get_secret_value(), filename=fr"{settings.INSTAGRAM_USERNAME.get_secret_value()}.session")
 
         else:
             try:
-                self.__insta_client.login(user=INSTAGRAM_USERNAME, passwd=INSTAGRAM_PASSWORD)
-                self.__insta_client.save_session_to_file(filename=fr"{INSTAGRAM_USERNAME}.session")
+                self.__insta_client.login(user=settings.INSTAGRAM_USERNAME.get_secret_value(), passwd=settings.INSTAGRAM_PASSWORD.get_secret_value())
+                self.__insta_client.save_session_to_file(filename=fr"{settings.INSTAGRAM_USERNAME.get_secret_value()}.session")
             
             except Exception as e:
                 print("error in login to instagram acc :", e)
                 exit(1)
         
         self.__context: instaloader.InstaloaderContext = self.__self.__insta_client.context
-    
     
     async def get_post(self) -> Post | None:
         try:
@@ -59,8 +58,7 @@ class InstagramOrginal:
         except Exception as e:
             print("error in get_post :", e)
             return None
-    
-        
+     
     async def download_post(self) -> str | None:
         try:
             post = await self.get_post()
@@ -89,19 +87,18 @@ class InstagramOrginal:
                     }
                 )
                 
-            media = self.__self.__insta_client.download_post(post, target=MEDIA_PATH)
+            media = self.__self.__insta_client.download_post(post, target=settings.MEDIA_PATH)
             
             if not media:
                 return None
             
-            media_address = fr"{MEDIA_PATH}/{post.shortcode}.{'mp4' if post.is_video else 'jpg'}"
+            media_address = fr"{settings.MEDIA_PATH}/{post.shortcode}.{'mp4' if post.is_video else 'jpg'}"
             return media_address
         
         except Exception as e:
             print("Error in Instagram client:", e)
             return None
-    
-        
+       
     async def get_caption(self) -> str | None:
         
         try:
@@ -112,7 +109,6 @@ class InstagramOrginal:
         except:
             
             return None
-    
     
     async def get_hashtags(self) -> list[str] | None:
         
@@ -135,13 +131,12 @@ class InstagramV1:
         self.shortcode = self.url.split('/')[-2]
         self.__API_URL__ = f"https://api.one-api.ir/instagram/v1/post/?shortcode={self.shortcode}"
         self.__HEADERS__ = {
-            "one-api-token": INSTAGRAMV1_API_KEY
+            "one-api-token": settings.INSTAGRAMV1_API_KEY
         }
         self.___DOWNLOAD_HEADERS__ = {
         }
         self.__post = None
-        
-        
+           
     async def get_posts(self) -> dict | None:
         
         try:
@@ -162,7 +157,6 @@ class InstagramV1:
         except Exception as e:
             print("error in InstagramV1.get_posts method : ", e)
             return None
-    
     
     async def download_post(self) -> str | None:
         
@@ -190,20 +184,19 @@ class InstagramV1:
                 if media_downloaded.status_code != 200:
                     return None
                 media_type = 'mp4' if media_type == 'video' else 'jpg'
-                media_path = f"{MEDIA_PATH}/{self.shortcode}.{media_type}"
+                media_path = f"{settings.MEDIA_PATH}/{self.shortcode}.{media_type}"
                 with open(media_path, "wb") as media_file:
                     media_file.write(media_downloaded.content)
                 
                 return media_path
         
         except Exception as e:
-            if media_type and os.path.exists(fr"{MEDIA_PATH}/{self.shortcode}.{media_type}"):
-                os.remove(fr"{MEDIA_PATH}/{self.shortcode}.{media_type}")
+            if media_type and os.path.exists(fr"{settings.MEDIA_PATH}/{self.shortcode}.{media_type}"):
+                os.remove(fr"{settings.MEDIA_PATH}/{self.shortcode}.{media_type}")
             
             print("error in InstagramV1.download_post method : ", e)
             return None
-    
-    
+     
     async def get_caption(self) -> str | None:
         
         try:
