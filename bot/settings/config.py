@@ -101,7 +101,6 @@ class Settings(BaseSettings):
         "GEMINI_PROMPT_FIND_MOVIE_MORE_12_WORD",
         "GEMINI_PROMPT_FIND_MOVIE_LESS_12_WORD",
         "GEMINI_PROMPT_FIND_MOVIE_LESS_12_WORD_ROUND2",
-        "GEMINI_PROMPT_MOVIE_INFO",
         "GEMINI_PROMPT_FIND_MOVIE_WITH_CAPTION",
     ) 
     def validate_prompts_with_text_kwarg(cls, v: str, info: ValidationInfo) -> str:
