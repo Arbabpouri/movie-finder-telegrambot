@@ -145,3 +145,6 @@ class Settings(BaseSettings):
         return self
     
     # endregion
+
+
+settings = Settings()
