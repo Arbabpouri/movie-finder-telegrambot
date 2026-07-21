@@ -600,6 +600,18 @@ wheels = [
 ]
 
 [[package]]
+name = "instaloader"
+version = "4.15.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "requests" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/d3/14/6630c6564fbe3c0768bb2b15d79e2262f77a317067c1620f7b1c55f47cbc/instaloader-4.15.2.tar.gz", hash = "sha256:a4d3f1ef6674b96c471492614848fc3a21fcc87f038f274111a0bd8bfbadb3ca", size = 67367, upload-time = "2026-07-05T19:25:58.594Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/01/53/0aabb2e999888107e527d4510c8e787eb5e17b0c2375debd310d4d3693ee/instaloader-4.15.2-py3-none-any.whl", hash = "sha256:62ecc6fad0a9efcbe8b6b2b15217646196870efe93bcc6bec7a5dee25bfa1895", size = 69264, upload-time = "2026-07-05T19:25:57.414Z" },
+]
+
+[[package]]
 name = "jiter"
 version = "0.16.0"
 source = { registry = "https://pypi.org/simple" }
@@ -722,6 +734,7 @@ dependencies = [
     { name = "alembic" },
     { name = "google-genai" },
     { name = "googletrans" },
+    { name = "instaloader" },
     { name = "openai" },
     { name = "pydantic-settings" },
     { name = "sqlalchemy" },
@@ -734,6 +747,7 @@ requires-dist = [
     { name = "alembic", specifier = ">=1.18.5" },
     { name = "google-genai", specifier = ">=2.12.1" },
     { name = "googletrans", specifier = ">=4.0.2" },
+    { name = "instaloader", specifier = ">=4.15.2" },
     { name = "openai", specifier = ">=2.46.0" },
     { name = "pydantic-settings", specifier = ">=2.14.2" },
     { name = "sqlalchemy", specifier = ">=2.0.51" },

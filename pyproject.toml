@@ -9,6 +9,7 @@ dependencies = [
     "alembic>=1.18.5",
     "google-genai>=2.12.1",
     "googletrans>=4.0.2",
+    "instaloader>=4.15.2",
     "openai>=2.46.0",
     "pydantic-settings>=2.14.2",
     "sqlalchemy>=2.0.51",
