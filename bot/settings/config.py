@@ -1,6 +1,15 @@
+import re
 import os
 from pydantic_settings import BaseSettings, SettingsConfigDict
-from pydantic import SecretStr, Field, field_validator, ValidationInfo, PostgresDsn, RedisDsn
+from pydantic import (
+    SecretStr,
+    ValidationInfo,
+    PostgresDsn,
+    RedisDsn,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 
 class Settings(BaseSettings):
@@ -109,5 +118,30 @@ class Settings(BaseSettings):
         if '{movie_name}' not in v:
             raise ValueError(f'{info.field_name} must be "movie_name" kwarg')
         return v
+    
+    @model_validator(mode='after')
+    def replace_all_env_vars(self) -> 'Settings':
+        """
+        Replaces all {$variable} placeholders in all string fields with their actual values.
+        Example: "Hello {$USER_NAME}" -> "Hello John" if USER_NAME="John"
+        """
+        
+        # Get all string fields
+        str_fields = [f for f, v in self.__dict__.items() if isinstance(v, str)]
+        
+        for field in str_fields:
+            value = getattr(self, field)
+            
+            # Find all {$variable} patterns
+            matches = re.findall(r'\{\$([A-Z_]+)\}', value)
+            
+            for var_name in matches:
+                # If variable exists in Settings, replace it
+                if hasattr(self, var_name):
+                    var_value = getattr(self, var_name)
+                    if isinstance(var_value, str):
+                        setattr(self, field, getattr(self, field).replace(f'{{${var_name}}}', var_value))
+        
+        return self
     
     # endregion
