@@ -87,12 +87,12 @@ class InstagramOrginal:
                     }
                 )
                 
-            media = self.__self.__insta_client.download_post(post, target=settings.MEDIA_PATH)
+            media = self.__self.__insta_client.download_post(post, target=settings.MEDIA_PATH.get_secret_value())
             
             if not media:
                 return None
             
-            media_address = fr"{settings.MEDIA_PATH}/{post.shortcode}.{'mp4' if post.is_video else 'jpg'}"
+            media_address = fr"{settings.MEDIA_PATH.get_secret_value()}/{post.shortcode}.{'mp4' if post.is_video else 'jpg'}"
             return media_address
         
         except Exception as e:
@@ -184,15 +184,15 @@ class InstagramV1:
                 if media_downloaded.status_code != 200:
                     return None
                 media_type = 'mp4' if media_type == 'video' else 'jpg'
-                media_path = f"{settings.MEDIA_PATH}/{self.shortcode}.{media_type}"
+                media_path = f"{settings.MEDIA_PATH.get_secret_value()}/{self.shortcode}.{media_type}"
                 with open(media_path, "wb") as media_file:
                     media_file.write(media_downloaded.content)
                 
                 return media_path
         
         except Exception as e:
-            if media_type and os.path.exists(fr"{settings.MEDIA_PATH}/{self.shortcode}.{media_type}"):
-                os.remove(fr"{settings.MEDIA_PATH}/{self.shortcode}.{media_type}")
+            if media_type and os.path.exists(fr"{settings.MEDIA_PATH.get_secret_value()}/{self.shortcode}.{media_type}"):
+                os.remove(fr"{settings.MEDIA_PATH.get_secret_value()}/{self.shortcode}.{media_type}")
             
             print("error in InstagramV1.download_post method : ", e)
             return None
