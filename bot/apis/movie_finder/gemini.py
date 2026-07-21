@@ -1,12 +1,9 @@
-# region import
-
 import asyncio
 from google import genai
-from settings.config import GEMINI_API_KEY, GEMINI_MODEL, GEMINI_NOT_FOUND
+from settings.config import settings
 
-# endregion
 
-client = genai.client.AsyncClient(genai.client.BaseApiClient(api_key=GEMINI_API_KEY))
+client = genai.client.AsyncClient(genai.client.BaseApiClient(api_key=settings.GEMINI_API_KEY))
 
 
 async def gemini_find_movie(file_path: str, text: str) -> str | None:
@@ -26,10 +23,10 @@ async def gemini_find_movie(file_path: str, text: str) -> str | None:
             return None
 
         response = await client.models.generate_content(
-            model=GEMINI_MODEL, 
+            model=settings.GEMINI_MODEL, 
             contents=[file_info, text]
         )
-        return response.text if response.text != GEMINI_NOT_FOUND else None
+        return response.text if response.text != settings.GEMINI_NOT_FOUND else None
     
     except Exception as e:
         print(f"Error in Gemini API: {e}")
