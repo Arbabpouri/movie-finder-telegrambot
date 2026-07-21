@@ -1,6 +1,9 @@
 from settings.config import settings
 
 
+__all__ = ['prompts']
+
+
 class _Prompts:
     
     def openai_prompt_find_movie(self, text: str) -> str:
@@ -24,4 +27,4 @@ class _Prompts:
     def gemini_prompt_movie_info(self, movie_name: str) -> str:
         return settings.GEMINI_PROMPT_MOVIE_INFO.format(movie_name=movie_name)
 
-prompts = _Prompts()
+prompts: _Prompts = _Prompts()
