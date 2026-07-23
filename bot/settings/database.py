@@ -1,14 +1,9 @@
-from sqlalchemy.orm import sessionmaker, DeclarativeBase, mapped_column, Mapped
-from sqlalchemy import create_engine
+from typing import Type
+from contextlib import asynccontextmanager
+from sqlalchemy.orm import DeclarativeBase, mapped_column, Mapped
+from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
+from sqlalchemy import select
 from settings.config import settings
-
-SQLALCHEMY_DATABASE_URL = "sqlite:///./database.db"
-# SQLALCHEMY_DATABASE_URL = "postgresql://user:password@postgresserver/db"
-
-
-engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args={"check_same_thread": False})
-
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine, expire_on_commit=False)
 
 
 class Base(DeclarativeBase):
@@ -18,16 +13,36 @@ class Base(DeclarativeBase):
 from models import *    
 
 
-def default_data() -> None:
+_engine = create_async_engine(settings.POSTGRESQL_DSN)
+_AsyncSessionLocal: Type[AsyncSession] = async_sessionmaker(
+    bind=_engine,
+    class_=AsyncSession,
+    expire_on_commit=False,
+    autoflush=False,
+)
 
-    with SessionLocal() as session:
+@asynccontextmanager
+async def get_db_session():
+    
+    async with _AsyncSessionLocal() as session:
+        try:
+            yield session
+        except Exception as e:
+            print('error in db session :', e)
+            await session.rollback()
+            raise
 
-        for admin in settings.DEFAULT_ADMINS_USER_ID:
-            user = session.query(UserModel).filter_by(user_id=admin).first()
+
+async def default_data() -> None:
+
+    async with get_db_session() as session:
+
+        for admin_id in settings.DEFAULT_ADMINS_USER_ID:
+            statement = select(UserModel).where(UserModel.user_id == admin_id)
+            result = await session.execute(statement=statement)
+            user = result.scalar_one_or_none()
             if not user:
-                session.add(UserModel(user_id=admin, is_admin=True))
+                new_admin = UserModel(user_id=admin_id, is_admin=True)
+                await session.add(new_admin)
             
-        session.commit()
-
-def create_tables() -> None:
-    Base.metadata.create_all(engine)
+        await session.commit()
