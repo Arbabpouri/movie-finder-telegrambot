@@ -1,5 +1,4 @@
-# region imports
-
+from sqlalchemy import select, func
 from telethon.events import NewMessage, CallbackQuery, StopPropagation
 from telethon.custom import Message
 from telethon.tl.functions.channels import GetFullChannelRequest
@@ -17,9 +16,7 @@ from settings.strings import (
 )
 from functions.filters_functions import filter_admin_move, filter_add_channel, filter_delete_channel
 from settings.client import client
-from settings.database import SessionLocal, ChannelModel
-
-# endregion
+from settings.database import get_db_session, ChannelModel
 
 
 # region CallBackQuery Handlers
@@ -29,8 +26,10 @@ from settings.database import SessionLocal, ChannelModel
 async def channels_panel(event: CallbackQuery.Event) -> None:
     
     try:
-        with SessionLocal() as session:
-            channels = session.query(ChannelModel).all()
+        async with get_db_session() as session:
+            stmt = select(ChannelModel)
+            result = await session.execute(stmt)
+            channels = result.scalars().all()
             await event.edit(SELECT, buttons=await InlineButtons.channels_panel(channels=channels))
     
     except Exception as e:
@@ -59,12 +58,21 @@ async def delete_channel(event: CallbackQuery.Event) -> None:
     
     try:        
         channel_id = int(str(event.data.decode()).replace(InlineButtonsData.DELETE_CHANNEL.decode(), ''))
-        with SessionLocal() as session:
-            channel = session.query(ChannelModel).filter_by(channel_id=channel_id).first()
-            channels = session.query(ChannelModel).all()
+        async with get_db_session() as session:
+            
+            stmt = select(ChannelModel)
+            get_channel_stmt = stmt.where(ChannelModel.channel_id == channel_id)
+            
+            get_channels_result = await session.execute(stmt)
+            get_channel_result = await session.execute(get_channel_stmt)
+            
+            
+            channels = get_channels_result.scalars().all()
+            channel = get_channel_result.scalar_one_or_none()
+            
             if channel:
-                session.delete(channel)
-                session.commit()
+                await session.delete(channel)
+                await session.commit()
                 await event.edit(DELETED, buttons=await InlineButtons.channels_panel(channels=channels))
             else:
                 
@@ -99,8 +107,11 @@ async def new_channel(event: Message) -> None:
             return
         
         
-        with SessionLocal() as session:
-            check_channel = session.query(ChannelModel).filter_by(channel_id=channel.id).first()
+        async with get_db_session() as session:
+
+            stmt = select(ChannelModel).where(ChannelModel.channel_id == channel.id)
+            result = await session.execute(stmt)
+            check_channel = result.scalar_one_or_none()
 
             if not check_channel:
                 
@@ -111,11 +122,14 @@ async def new_channel(event: Message) -> None:
                     channel_url=channel_info.full_chat.exported_invite.link
                 )
             
-                session.add(channel_add)
-                session.commit()
+                await session.add(channel_add)
+                await session.commit()
                 
                 delete_step(user_id=event.sender_id)
                 channels = session.query(ChannelModel).all()
+                channels_stmt = select(func.count()).select_from(ChannelModel)
+                channels_result = await session.execute(channels_stmt)
+                channels = channels_result.scalars().all()
                 await event.reply(ADDED, buttons=await InlineButtons.channels_panel(channels=channels))
     
             else:
