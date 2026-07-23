@@ -187,7 +187,7 @@ async def check_agien_movie(event: CallbackQuery.Event) -> None:
             message = await event.get_message()
             
             size_mb = message.file.size / 1024 / 1024 # byte to Mb
-            if size_mb > settings.DEFAULT_FILE_SIZE:
+            if size_mb > settings.DEFAULT_FILE_SIZE_MB:
                 await event.reply(LARGE_SIZE)
                 return
             
