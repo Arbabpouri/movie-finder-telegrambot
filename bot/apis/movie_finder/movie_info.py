@@ -1,8 +1,9 @@
 import aiohttp
+from sqlalchemy import select
 from settings.strings import finded_movie
 from settings.config import settings
 from settings.prompts import prompts
-from settings.database import SessionLocal, MovieInfoModel
+from settings.database import get_db_session, MovieInfoModel
 from apis.ai_chat.gpt_chat import chat_chat_gpt
 from apis.ai_chat.gemini_chat import chat_gemini
 from functions.tools import clean_string
@@ -47,15 +48,26 @@ async def get_movie_info(movie_name: str) -> str:
                             discription = result.get('overview', None)
                             
                             if discription:
-                                with SessionLocal() as session:
-                                    movie = MovieInfoModel(
-                                        name=movie_name,
-                                        year=year,
-                                        discription=discription,
+                                async with get_db_session() as session:
+                                    statement = select(MovieInfoModel).where(
+                                        MovieInfoModel.name == movie_name, 
+                                        MovieInfoModel.year == year,
+                                        MovieInfoModel.discription == discription
                                     )
-                                
-                                session.add(movie)
-                                session.commit()
+                                    
+                                    res = await session.execute(statement)
+                                    movie = res.scalar_one_or_none()
+                                    
+                                    if not movie:
+                                    
+                                        movie = MovieInfoModel(
+                                            name=movie_name,
+                                            year=year,
+                                            discription=discription,
+                                        )
+                                    
+                                        await session.add(movie)
+                                        await session.commit()
                                                         
                             return await finded_movie(
                                 name=movie_name,
@@ -71,19 +83,30 @@ async def get_movie_info(movie_name: str) -> str:
                         
                             discription = await chat_chat_gpt(
                                 text=prompts.openai_prompt_movie_info(movie_name=movie_name),
-                                model=settings.GPT_MODEL_CHEAP
+                                model=settings.OPENAI_MODEL_CHEAP
                             )
                         
                         if discription:
                         
-                            with SessionLocal() as session:
-                                movie = MovieInfoModel(
-                                    name=movie_name,
-                                    discription=discription,
-                                )
+                            async with get_db_session() as session:
                                 
-                                session.add(movie)
-                                session.commit()
+                                statement = select(MovieInfoModel).where(
+                                    MovieInfoModel.name == movie_name, 
+                                    MovieInfoModel.discription == discription
+                                )
+                                    
+                                res = await session.execute(statement)
+                                movie = res.scalar_one_or_none()
+                                
+                                if not movie:
+                                
+                                    movie = MovieInfoModel(
+                                        name=movie_name,
+                                        discription=discription,
+                                    )
+                                    
+                                    await session.add(movie)
+                                    await session.commit()
                         
                         return await finded_movie(
                             name=movie_name,
