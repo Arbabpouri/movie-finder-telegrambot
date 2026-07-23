@@ -1,19 +1,18 @@
-# region imports
-
+from sqlalchemy import select
 from telethon.types import MessageMediaPhoto, MessageMediaDocument
 from models import UserModel
-from settings.database import SessionLocal
+from settings.database import get_db_session
 from functions.step_functions import get_user_step, Parts
 from buttons.inline_buttons import InlineButtonsData
 
 
-# endregion
-
-
 async def user_is_admin(user_id: int) -> bool:
     
-    with SessionLocal() as session:
-        return bool(session.query(UserModel).filter_by(user_id=int(user_id), is_admin=True).first())
+    async with get_db_session() as session:
+        statement = select(UserModel).where(UserModel.user_id == user_id, UserModel.is_admin == True)
+        result = await session.execute(statement)
+        user = result.scalar_one_or_none()
+        return True if user else False
     
     
 # region rules
