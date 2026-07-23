@@ -3,7 +3,7 @@ from settings.config import settings
 from settings.prompts import prompts
 
 
-async def chat_chat_gpt(text: str, model: str) -> str | None:
+async def chat_gpt(text: str, model: str) -> str | None:
 
     try:
 
