@@ -1,5 +1,4 @@
-# region imports
-
+from sqlalchemy import select
 from telethon.events import NewMessage, CallbackQuery, StopPropagation
 from telethon.custom import Message
 from telethon.types import PeerUser
@@ -16,10 +15,7 @@ from functions.filters_functions import (
 from buttons.inline_buttons import InlineButtons, InlineButtonsData
 from settings.strings import ENTER_USER_ID, SELECT, ENTER_MESSAGE, SENDING, message_sended, USER_NOT_EXIST, NOT_SEND
 from settings.client import client
-from settings.database import SessionLocal, UserModel
-
-# endregion
-
+from settings.database import get_db_session, UserModel
 
 # region CallbackQuery Handlers
 
@@ -76,11 +72,11 @@ async def get_message_send_to_users(event: Message) -> None:
         
         success = 0
         
-        with SessionLocal() as session:
+        async with get_db_session() as session:
             
-            users = session.query(UserModel).all()
-        
-            for user in users:
+            stmt = select(UserModel)
+            
+            async for user in await session.stream_scalars(stmt):
                 try:
                     await client.send_message(PeerUser(user.user_id), message=event.message)
                     success += 1
@@ -103,8 +99,11 @@ async def get_user_send_to_user(event: Message) -> None:
     
         user = int(event.message.message)
         
-        with SessionLocal() as session:
-            user = session.query(UserModel).filter_by(user_id=user).first()
+        async with get_db_session() as session:
+
+            stmt = select(UserModel).where(UserModel.user_id == user)
+            user = await session.scalar(stmt)
+            
             if user:
                 set_step(user_id=event.sender_id, step=Parts.GET_MESSAGE_SEND_TO_USER)
                 await event.reply(ENTER_MESSAGE, buttons=InlineButtons.CANCEL_ADMIN)
