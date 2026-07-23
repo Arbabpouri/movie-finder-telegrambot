@@ -10,7 +10,7 @@ from functions.filters_functions import filter_get_media_for_find
 from functions.step_functions import Parts, set_step, delete_step
 from functions.find_algoritms import find_movie_with_media
 from settings.client import client
-from settings.config import DEFAULT_FILE_SIZE, MEDIA_PATH
+from settings.config import settings
 from settings.strings import LARGE_SIZE, PLEASE_WAIT, time_limit, LIMIT_FINISHED, MOVIE_NOT_FOUND
 from settings.database import SessionLocal, UserModel
 
