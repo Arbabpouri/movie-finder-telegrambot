@@ -1,6 +1,7 @@
+import redis
 from pydantic import BaseModel
 from typing import Any
-import redis
+from settings.config import settings
 
 
 class Permission(BaseModel):
@@ -28,7 +29,8 @@ class Parts:
     FIND_MOVIE = 13
     FIND_MOVIE_GPT = 14
 
-redis_client = redis.Redis(host='127.0.0.1', port=6379, db=0)
+
+redis_client = redis.from_url(settings.REDIS_DSN)
 
 
 class UserStep(BaseModel):
