@@ -1,5 +1,6 @@
 import re
 import os
+from typing import Tuple
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import (
     SecretStr,
@@ -47,7 +48,7 @@ class _Settings(BaseSettings):
     INSTAGRAM_PASSWORD: SecretStr
     INSTAGRAMV1_API_KEY: SecretStr
     PROXYS = dict
-    BAD_CAPTION_STARTS_WITH: list[str]
+    BAD_CAPTION_STARTS_WITH: Tuple[str]
 
     # endregion
 
