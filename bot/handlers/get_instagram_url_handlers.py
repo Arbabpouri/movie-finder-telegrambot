@@ -166,7 +166,6 @@ async def check_agien_movie(event: CallbackQuery.Event) -> None:
         wait_msg = None
         
         async with get_db_session() as session:
-            user = session.query(UserModel).filter_by(user_id=event.sender_id).first()
             
             stmt = select(UserModel).where(UserModel.user_id == event.sender_id)
             result = await session.execute(stmt)
