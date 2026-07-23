@@ -1,5 +1,4 @@
-# region imports
-
+from sqlalchemy import select
 from telethon.events import NewMessage, CallbackQuery, StopPropagation
 from telethon.custom import Message
 from functions.step_functions import Parts, set_step, delete_step
@@ -7,9 +6,7 @@ from functions.filters_functions import filter_admin_move, filter_ban_user, filt
 from buttons.inline_buttons import InlineButtons, InlineButtonsData
 from settings.strings import ENTER_USER_ID, SELECT, UPDATED, USER_NOT_EXIST, user_info as user_info_str
 from settings.client import client
-from settings.database import SessionLocal, UserModel
-
-# endregion
+from settings.database import get_db_session, UserModel
 
 
 # region CallbackQuery Handlers
@@ -77,8 +74,9 @@ async def ban_user_from_bot(event: Message) -> None:
     
         user = int(event.message.message)
         
-        with SessionLocal() as session:
-            user = session.query(UserModel).filter_by(user_id=user).first()
+        async with get_db_session() as session:
+            stmt = select(UserModel).where(UserModel.user_id == user)
+            user = await session.scalar(stmt)
             
             if user:
                 user.is_ban = True
@@ -101,8 +99,9 @@ async def unban_user_from_bot(event: Message) -> None:
     
         user = int(event.message.message)
         
-        with SessionLocal() as session:
-            user = session.query(UserModel).filter_by(user_id=user).first()
+        async with get_db_session() as session:
+            stmt = select(UserModel).where(UserModel.user_id == user)
+            user = await session.scalar(stmt)
             
             if user:
                 user.is_ban = False
@@ -125,8 +124,9 @@ async def get_user_info(event: Message) -> None:
     
         user = int(event.message.message)
         
-        with SessionLocal() as session:
-            user = session.query(UserModel).filter_by(user_id=user).first()
+        async with get_db_session() as session:
+            stmt = select(UserModel).where(UserModel.user_id == user)
+            user = await session.scalar(stmt)
             
             if user:
                 await event.reply(await user_info_str(user), buttons=InlineButtons.USER_SETTING)
@@ -137,7 +137,6 @@ async def get_user_info(event: Message) -> None:
         
     finally:
         raise StopPropagation
-
 
 
 # endregion
