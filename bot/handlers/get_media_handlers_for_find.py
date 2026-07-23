@@ -1,8 +1,7 @@
-# region imports
-
 import os
 import asyncio
 from time import time
+from sqlalchemy import select
 from telethon.events import NewMessage, StopPropagation
 from telethon.custom import Message
 from telethon.types import MessageMediaPhoto
@@ -12,9 +11,7 @@ from functions.find_algoritms import find_movie_with_media
 from settings.client import client
 from settings.config import settings
 from settings.strings import LARGE_SIZE, PLEASE_WAIT, time_limit, LIMIT_FINISHED, MOVIE_NOT_FOUND
-from settings.database import SessionLocal, UserModel
-
-# endregion
+from settings.database import get_db_session, UserModel
 
 
 # region NewMessage Handlers
@@ -31,8 +28,12 @@ async def get_media_for_find(event: Message) -> None:
         media = None
         find = None
         
-        with SessionLocal() as session:
-            user = session.query(UserModel).filter_by(user_id=event.sender_id).first()
+        async with get_db_session() as session:
+            
+            stmt = select(UserModel).where(UserModel.user_id == event.sender_id)
+            result = await session.execute(stmt)
+            user = result.scalar_one_or_none()
+            
             if not user:
                 return
             
@@ -46,17 +47,17 @@ async def get_media_for_find(event: Message) -> None:
             
             wait_msg = await event.reply(PLEASE_WAIT)
             
-            if size_mb > DEFAULT_FILE_SIZE:
+            if size_mb > settings.DEFAULT_FILE_SIZE:
                 await event.reply(LARGE_SIZE)
                 return
             
-            media = await client.download_media(event.message, file=MEDIA_PATH)
+            media = await client.download_media(event.message, file=settings.MEDIA_PATH)
             find = await find_movie_with_media(media=media)
             
             await event.reply(find.TEXT_RESPONSE if find.TEXT_RESPONSE else MOVIE_NOT_FOUND ,link_preview=False, parse_mode='markdown', buttons=find.BUTTONS)
                 
             user.last_use = time() + 10
-            session.commit()
+            await session.commit()
             
     except Exception as e:
         print(e)
