@@ -1,22 +1,24 @@
-# region imports
-
-
+from sqlalchemy import select
 from telethon.tl.functions.channels import GetParticipantRequest
 from telethon.types import PeerUser, PeerChannel
 from telethon.errors import UserNotParticipantError, ChatAdminRequiredError, ChannelPrivateError
-from settings.database import SessionLocal
+from settings.database import get_db_session
 from typing import Optional
 from models import ChannelModel, UserModel
 from settings.client import client
-from settings.config import CREATOR_USER_ID
+from settings.config import settings
 from settings.strings import channel_deleted, JOIN_TO_CHANNELS, WARN_IN_START
 from buttons.url_buttons import UrlButtons
-# endregion
+
+
 
 async def check_join(user_id: int, send_message: Optional[bool] = False, invited_by_user: int | None = None) -> bool:
 
-    with SessionLocal() as session:
-        channels = session.query(ChannelModel).all()
+    async with get_db_session() as session:
+
+        statement = select(ChannelModel)
+        result = await session.execute(statement)
+        channels = result.scalars().all()
 
         if not channels:
             return True
@@ -34,17 +36,17 @@ async def check_join(user_id: int, send_message: Optional[bool] = False, invited
             
             except (ChatAdminRequiredError, ChannelPrivateError):
                 try:
-                    await client.send_message((CREATOR_USER_ID), message=channel_deleted(channel))
+                    await client.send_message((settings.CREATOR_USER_ID), message=channel_deleted(channel))
                 except Exception as e:
                     print(e)
                     
-                session.delete(channel)
+                await session.delete(channel)
 
             except Exception as e:
                 print(e)
                 return True
         
-        session.commit()
+        await session.commit()
 
         
         if not not_joined:
@@ -60,12 +62,18 @@ async def check_join(user_id: int, send_message: Optional[bool] = False, invited
 
 async def check_user(user_id: int, invited_by_user_id: int | None = None) -> bool:
     is_joined = await check_join(user_id=user_id, send_message=True)
-    with SessionLocal() as session:
+    async with get_db_session() as session:
 
-        user = session.query(UserModel).filter_by(user_id=int(user_id)).first()
+        statement = select(UserModel).where(UserModel.user_id == int(user_id))
+        result = await session.execute(statement)
+        user = result.scalar_one_or_none()
         
         if invited_by_user_id or (user and user.invited_by):
-            invited_by_user_id: UserModel = session.query(UserModel).filter_by(user_id=int(invited_by_user_id or user.invited_by)).first()
+            statement_get_inviter = select(UserModel).where(
+                UserModel.user_id == int(invited_by_user_id or user.invited_by)
+            )
+            result_get_inviter = await session.execute(statement_get_inviter)
+            invited_by_user_id = result_get_inviter.scalar_one_or_none()
             
         if not user:
             user = UserModel(
@@ -75,8 +83,8 @@ async def check_user(user_id: int, invited_by_user_id: int | None = None) -> boo
             )
             msg = await client.send_message(PeerUser(user_id), message=WARN_IN_START, link_preview=False)
             await client.pin_message(PeerUser(user_id), msg)
-            session.add(user)
-            session.commit()
+            await session.add(user)
+            await session.commit()
         
         if not is_joined:
             return False
