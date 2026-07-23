@@ -1,8 +1,7 @@
-# region imports
-
+from sqlalchemy import select
 from telethon.events import NewMessage, CallbackQuery, StopPropagation
 from telethon.custom import Message
-from settings.database import SessionLocal, UserModel
+from settings.database import get_db_session, UserModel
 from functions.step_functions import Parts, set_step, delete_step
 from functions.filters_functions import filter_admin_move, filter_add_admin, filter_del_admin
 from buttons.inline_buttons import InlineButtons, InlineButtonsData, BackToEnum
@@ -17,8 +16,6 @@ from settings.strings import (
     DELETED,
 )
 from settings.client import client
-
-# endregion
 
 
 # region CallBackQuery Handlers
@@ -41,8 +38,10 @@ async def show_admins(event: CallbackQuery.Event) -> None:
     
     try:
         
-        with SessionLocal() as session:
-            admins = session.query(UserModel).filter_by(is_admin=True).all()
+        async with get_db_session() as session:
+            statement = select(UserModel).where(UserModel.is_admin == True)
+            result = await session.execute(statement)
+            admins = result.scalars().all()
             await event.edit(string_show_admins(admins=admins), buttons=InlineButtons.back_to(BackToEnum.ADMIN_SETTING), parse_mode='html')
         
     finally:
@@ -100,14 +99,16 @@ async def new_admin(event: Message) -> None:
     
     try:
         user = int(event.message.message)
-        with SessionLocal() as session:
-            user = session.query(UserModel).filter_by(user_id=user).first()
+        async with get_db_session() as session:
+            statement = select(UserModel).where(UserModel.user_id == user)
+            result = await session.execute(statement)
+            user = result.scalar_one_or_none()
 
             if user:
                 user.is_admin = True
                 delete_step(user_id=event.sender_id)
                 await event.reply(ADDED, buttons=InlineButtons.ADMIN_SETTING)
-                session.commit()
+                await session.commit()
                 return
             
             await event.reply(USER_NOT_EXIST, buttons=InlineButtons.CANCEL_ADMIN)
@@ -125,14 +126,16 @@ async def new_admin(event: Message) -> None:
 async def delete_admin(event: Message) -> None:
     try:
         user = int(event.message.message)
-        with SessionLocal() as session:
-            user = session.query(UserModel).filter_by(user_id=user).first()
+        async with get_db_session() as session:
+            statement = select(UserModel).where(UserModel.user_id == user)
+            result = await session.execute(statement)
+            user = result.scalar_one_or_none()
 
             if user:
                 user.is_admin = False
                 delete_step(user_id=event.sender_id)
                 await event.reply(DELETED, buttons=InlineButtons.ADMIN_SETTING)
-                session.commit()
+                await session.commit()
                 return
             
             await event.reply(USER_NOT_EXIST, buttons=InlineButtons.CANCEL_ADMIN)        
