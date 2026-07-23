@@ -47,7 +47,7 @@ async def get_media_for_find(event: Message) -> None:
             
             wait_msg = await event.reply(PLEASE_WAIT)
             
-            if size_mb > settings.DEFAULT_FILE_SIZE:
+            if size_mb > settings.DEFAULT_FILE_SIZE_MB:
                 await event.reply(LARGE_SIZE)
                 return
             
