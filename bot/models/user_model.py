@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, relationship, mapped_column, backref
-from sqlalchemy import ForeignKey, Integer, TIMESTAMP
+from sqlalchemy import ForeignKey, Integer
 from time import time
 from typing import List
 from settings.database import Base
