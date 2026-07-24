@@ -4,7 +4,7 @@ from settings.strings import finded_movie
 from settings.config import settings
 from settings.prompts import prompts
 from settings.database import get_db_session, MovieInfoModel
-from apis.ai_chat.gpt_chat import chat_chat_gpt
+from apis.ai_chat.gpt_chat import chat_gpt
 from apis.ai_chat.gemini_chat import chat_gemini
 from functions.tools import clean_string
 
@@ -81,7 +81,7 @@ async def get_movie_info(movie_name: str) -> str:
                         
                         if not discription:
                         
-                            discription = await chat_chat_gpt(
+                            discription = await chat_gpt(
                                 text=prompts.openai_prompt_movie_info(movie_name=movie_name),
                                 model=settings.OPENAI_MODEL_CHEAP
                             )
