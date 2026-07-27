@@ -853,7 +853,7 @@ requires-dist = [
     { name = "ffmpeg-python", specifier = ">=0.2.0" },
     { name = "google-genai", specifier = ">=2.12.1" },
     { name = "googletrans", specifier = ">=4.0.2" },
-    { name = "instaloader", specifier = ">=4.15.2" },
+    { name = "instaloader", specifier = ">=4.15.3" },
     { name = "openai", specifier = ">=2.46.0" },
     { name = "pydantic-settings", specifier = ">=2.14.2" },
     { name = "redis", specifier = ">=8.0.1" },
