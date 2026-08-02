@@ -4,7 +4,7 @@ from arq.connections import RedisSettings
 from settings.config import settings
 
 
-REDIS_SETTINGS = RedisSettings.from_dsn(settings.REDIS_DSN)
+REDIS_SETTINGS = RedisSettings.from_dsn(settings.REDIS_DSN.encoded_string())
 
 
 class QueueFactory:

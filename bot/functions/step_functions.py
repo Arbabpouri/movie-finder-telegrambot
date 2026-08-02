@@ -30,7 +30,7 @@ class Parts:
     FIND_MOVIE_GPT = 14
 
 
-redis_client = redis.from_url(settings.REDIS_DSN)
+redis_client = redis.from_url(settings.REDIS_DSN.encoded_string())
 
 
 class UserStep(BaseModel):
