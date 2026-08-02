@@ -13,7 +13,7 @@ class Base(DeclarativeBase):
 from models import *    
 
 
-_engine = create_async_engine(settings.POSTGRESQL_DSN)
+_engine = create_async_engine(settings.POSTGRESQL_DSN.encoded_string(), echo=False, future=True)
 _AsyncSessionLocal: Type[AsyncSession] = async_sessionmaker(
     bind=_engine,
     class_=AsyncSession,
@@ -43,6 +43,6 @@ async def default_data() -> None:
             user = result.scalar_one_or_none()
             if not user:
                 new_admin = UserModel(user_id=admin_id, is_admin=True)
-                await session.add(new_admin)
+                session.add(new_admin)
             
         await session.commit()
