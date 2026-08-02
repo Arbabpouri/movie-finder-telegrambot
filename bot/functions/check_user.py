@@ -83,7 +83,7 @@ async def check_user(user_id: int, invited_by_user_id: int | None = None) -> boo
             )
             msg = await client.send_message(PeerUser(user_id), message=WARN_IN_START, link_preview=False)
             await client.pin_message(PeerUser(user_id), msg)
-            await session.add(user)
+            session.add(user)
             await session.commit()
         
         if not is_joined:
