@@ -1,4 +1,5 @@
 import aiohttp
+from bs4 import BeautifulSoup
 from sqlalchemy import select
 from settings.strings import finded_movie
 from settings.config import settings
