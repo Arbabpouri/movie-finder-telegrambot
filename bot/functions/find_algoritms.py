@@ -10,7 +10,8 @@ from apis.movie_finder.find_movie import find_movie
 from apis.movie_finder.gemini import gemini_find_movie
 from apis.movie_finder.movie_info import get_movie_info
 from apis.get_dl_url.scrap_dl_movie_api import check_dl_urls
-from settings.database import MovieInfoModel, get_db_session
+from models.movie_model import MovieInfoModel
+from settings.database import get_db_session
 from settings.strings import (
     finded_movie, 
     FIND_IRANIAN_MOVIE, 
