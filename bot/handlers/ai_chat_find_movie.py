@@ -8,7 +8,7 @@ from settings.client import client
 from settings.strings import time_limit, LIMIT_FINISHED, TEXT_IS_LONG
 from settings.database import get_db_session, UserModel
 from settings.config import settings
-from workers.queue import get_queue
+from workers.job_queue import get_queue
 
 
 # region NewMessage Handlers
