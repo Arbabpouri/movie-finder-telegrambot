@@ -1,5 +1,5 @@
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy import ForeignKey
+from sqlalchemy import ForeignKey, Integer
 from settings.database import Base
 
 
@@ -15,5 +15,5 @@ class MovieModel(Base):
 class MovieInfoModel(Base):
     __tablename__ = "movie_info"
     name: Mapped[str]
-    year: Mapped[int] = mapped_column(nullable=True, default=None)
+    year: Mapped[int] = mapped_column(Integer, nullable=True, default=None)
     discription: Mapped[str]
