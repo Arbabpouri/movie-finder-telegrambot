@@ -13,7 +13,7 @@ class Base(DeclarativeBase):
 from models import *    
 
 
-_engine = create_async_engine(settings.POSTGRESQL_DSN.encoded_string(), echo=False)
+_engine = create_async_engine(settings.POSTGRESQL_DSN.encoded_string(), echo=False, future=True)
 _AsyncSessionLocal: Type[AsyncSession] = async_sessionmaker(
     bind=_engine,
     class_=AsyncSession,
