@@ -14,7 +14,7 @@ from settings.client import client
 from settings.strings import time_limit, LIMIT_FINISHED, OTHER_URL_ERROR
 from settings.database import get_db_session, MovieModel, UserModel
 from settings.config import settings
-from workers.queue import get_queue
+from workers.job_queue import get_queue
 
 
 # region NewMessage Handlers
