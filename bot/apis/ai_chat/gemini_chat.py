@@ -2,7 +2,7 @@ from google import genai
 from settings.config import settings
 
 
-client = genai.client.AsyncClient(api_client=genai.client.BaseApiClient(api_key=settings.GEMINI_API_KEY))
+client = genai.client.AsyncClient(api_client=genai.client.BaseApiClient(api_key=settings.GEMINI_API_KEY.get_secret_value()))
 
 async def chat_gemini(text: str) -> str | None:
 
