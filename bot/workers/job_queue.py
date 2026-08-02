@@ -1,11 +1,8 @@
 import asyncio
-from arq.connections import ArqRedis, create_pool
-from arq.connections import RedisSettings
-from settings.config import settings
-
+from arq.connections import RedisSettings, ArqRedis, create_pool
+from settings.client import settings
 
 REDIS_SETTINGS = RedisSettings.from_dsn(settings.REDIS_DSN.encoded_string())
-
 
 class QueueFactory:
     _pool: ArqRedis | None = None
