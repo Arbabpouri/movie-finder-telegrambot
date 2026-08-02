@@ -1,6 +1,7 @@
 import re
 import os
-from typing import Tuple
+from typing import Any
+from pathlib import Path
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from pydantic import (
     SecretStr,
@@ -12,12 +13,14 @@ from pydantic import (
     model_validator,
 )
 
+
 __all__ = ['settings']
+__ROOT_PATH__ = Path(__file__).parent.parent.parent  # /movie-finder-telegrambot/
 
 
 class _Settings(BaseSettings):
     
-    model_config = SettingsConfigDict(env_file='.env', env_file_encoding='utf-8')
+    model_config = SettingsConfigDict(env_file=fr'{__ROOT_PATH__}/.env', env_file_encoding='utf-8', extra='ignore')
     
     # region Bot Config
     SESSION_NAME: SecretStr
@@ -44,11 +47,12 @@ class _Settings(BaseSettings):
     # endregion
 
     # region instagram
-    INSTAGRAM_USERNAME: SecretStr
-    INSTAGRAM_PASSWORD: SecretStr
-    INSTAGRAMV1_API_KEY: SecretStr
-    PROXYS = dict
-    BAD_CAPTION_STARTS_WITH: Tuple[str]
+    INSTAGRAM_USERNAME: SecretStr | None = None
+    INSTAGRAM_PASSWORD: SecretStr | None = None
+    INSTAGRAMV1_API_KEY: SecretStr | None = None
+    PROXYS: Any = None
+    # Bad Caption example: BmW or Benz, Turk is, ...
+    BAD_CAPTION_STARTS_WITH: str
 
     # endregion
 
