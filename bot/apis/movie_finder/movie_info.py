@@ -3,7 +3,8 @@ from sqlalchemy import select
 from settings.strings import finded_movie
 from settings.config import settings
 from settings.prompts import prompts
-from settings.database import get_db_session, MovieInfoModel
+from settings.database import get_db_session
+from models.movie_model import MovieInfoModel
 from apis.ai_chat.gpt_chat import chat_gpt
 from apis.ai_chat.gemini_chat import chat_gemini
 from functions.tools import clean_string
