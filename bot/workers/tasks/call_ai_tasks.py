@@ -7,7 +7,8 @@ from functions.step_functions import Parts, set_step, delete_step
 from functions.find_algoritms import find_movie_with_about, find_movie_with_media
 from settings.client import CustomTelegramClient
 from settings.strings import PLEASE_WAIT, MOVIE_NOT_FOUND
-from settings.database import get_db_session, UserModel
+from settings.database import get_db_session
+from models.user_model import UserModel
 from settings.config import settings
 
 
@@ -16,12 +17,12 @@ async def ai_chat_find_movie_task(ctx, text: str, sender_id: int, chat_id: int) 
     try:
         
         client: CustomTelegramClient = ctx.get('client', None)
+        wait_msg = await client.send_message(chat_id, PLEASE_WAIT)
         if not client:
             return
         
         set_step(sender_id, Parts.FIND_MOVIE_GPT)
         
-        wait_msg = await client.send_message(chat_id, PLEASE_WAIT)
         await client(SetTypingRequest(peer=chat_id, action=SendMessageTypingAction()))
         
         async with get_db_session() as session:
