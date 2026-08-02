@@ -1,6 +1,6 @@
 from telethon import Button
 from buttons.inline_buttons import InlineButtons
-from settings.database import ChannelModel
+from models.channel_model import ChannelModel
 
 
 
