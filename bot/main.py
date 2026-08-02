@@ -9,7 +9,6 @@ logging.basicConfig(format='%(asctime)s - %(name)s - %(levelname)s - %(message)s
 logger = logging.getLogger(__name__)
 
 def main():
-
     client.start(bot_token=settings.BOT_TOKEN.get_secret_value())
     logger.info('Bot Run Successfully, Open Telegram and Start Chatting with Bot')
     client.run_until_disconnected()
@@ -21,8 +20,11 @@ def check_directory() -> None:
 if __name__ == '__main__':
 
     try:
+        
         check_directory()
-        asyncio.run(default_data())
-        main()
+        loop = asyncio.get_event_loop()
+        loop.run_until_complete(default_data())
+        loop.run_until_complete(main())
+        
     except Exception as e:
         print("Error in run bot :", e)
