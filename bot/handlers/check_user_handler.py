@@ -36,7 +36,7 @@ async def check_user_inline(event: CallbackQuery.Event) -> None:
             
 
 # NewMessage handler, show send message panel
-@client.on(event=NewMessage(func=lambda e: e.is_private))
+@client.on(event=NewMessage(func=lambda e: e.is_private, incoming=True))
 async def check_user_text(event: Message) -> None:
     
     try:
