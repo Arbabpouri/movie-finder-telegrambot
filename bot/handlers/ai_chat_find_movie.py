@@ -14,7 +14,7 @@ from workers.job_queue import get_queue
 # region NewMessage Handlers
 
 # NewMessage handler, get instagram url
-@client.on(event=NewMessage(pattern=r".*", func=filter_user_move))
+@client.on(event=NewMessage(pattern=r".*", func=filter_user_move, incoming=True))
 async def ai_chat_find_movie(event: Message) -> None:
     
     try:
@@ -26,7 +26,7 @@ async def ai_chat_find_movie(event: Message) -> None:
             return None
         
         async with get_db_session() as session:
-            statement = select(UserModel).where(UserModel.user_id == event.sender_id)
+            statement = select(UserModel).where(UserModel.user_id == int(event.sender_id))
             result = await session.execute(statement)
             user = result.scalar_one_or_none()
 
@@ -48,7 +48,6 @@ async def ai_chat_find_movie(event: Message) -> None:
             sender_id=event.sender_id,
             chat_id=event.chat_id,
         )
-        
             
     except Exception as e:
         print('error in ai chat find movie handler:', e)
