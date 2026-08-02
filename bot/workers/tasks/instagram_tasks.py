@@ -8,7 +8,9 @@ from functions.find_algoritms import find_movie_with_media, find_movie_with_capt
 from apis.downloaders.instagram import InstagramV1
 from settings.client import CustomTelegramClient
 from settings.strings import MEDIA_NOT_FOUND, PLEASE_WAIT, LARGE_SIZE
-from settings.database import get_db_session, MovieModel, UserModel, MovieInfoModel
+from settings.database import get_db_session
+from models.movie_model import MovieModel, MovieInfoModel
+from models.user_model import UserModel
 from settings.config import settings
 
 
