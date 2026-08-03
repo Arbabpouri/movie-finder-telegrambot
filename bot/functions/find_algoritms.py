@@ -6,7 +6,6 @@ from typing import Optional, Any
 from buttons.url_buttons import UrlButtons
 from apis.ai_chat.gemini_chat import chat_gemini
 from apis.ai_chat.gpt_chat import chat_gpt
-from apis.movie_finder.find_movie import find_movie
 from apis.movie_finder.gemini import gemini_find_movie
 from apis.movie_finder.movie_info import get_movie_info
 from apis.get_dl_url.scrap_dl_movie_api import check_dl_urls
@@ -194,7 +193,7 @@ async def find_movie_with_media(media: str) -> FindMovieResponse:
                 return await find_movie_info_with_name(movie_name=movie_name)
 
         else:
-            return FindMovieResponse(MOVIE_NAME=movie_name, TEXT_RESPONSE=await find_movie(media_dir=media))
+            return FindMovieResponse(MOVIE_NAME=movie_name)
         
     except Exception as e:
         print(e)
