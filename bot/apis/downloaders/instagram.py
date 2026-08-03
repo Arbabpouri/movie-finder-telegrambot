@@ -122,7 +122,6 @@ class InstagramOrginal:
             return None
 
 
-
 class InstagramV1:
     
     def __init__(self, url: str) -> None:
