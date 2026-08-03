@@ -1,4 +1,7 @@
 import aiohttp
+import aiofiles
+import orjson
+import os
 from bs4 import BeautifulSoup
 from sqlalchemy import select
 from settings.strings import finded_movie
@@ -21,39 +24,59 @@ async def get_movie_info(movie_name: str) -> str:
         
         API_URL = f"https://api.themoviedb.org/3/search/movie?query={movie_name}"
         HEADERS = {
-            "Authorization": "Bearer eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiIxYTJlOTk0MmVjMDQ5YWExNjU1Y2NjYTA1M2E5N2YzNCIsIm5iZiI6MTc0Nzg5NzQyOC42NjIwMDAyLCJzdWIiOiI2ODJlY2M1NGQ1MzFlNGI5NDE2ODQ2NGQiLCJzY29wZXMiOlsiYXBpX3JlYWQiXSwidmVyc2lvbiI6MX0.sAczjQONFEjokXUv2D1oTrAR-TQ3n7J1hN8DMNiGq34",
-            
+            'accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7',
+            'accept-language': 'en-US,en;q=0.9,fa;q=0.8',
+            'cache-control': 'max-age=0',
+            'sec-ch-ua': '"Not;A=Brand";v="8", "Chromium";v="150", "Google Chrome";v="150"',
+            'sec-ch-ua-mobile': '?0',
+            'sec-ch-ua-platform': '"Windows"',
+            'sec-fetch-dest': 'document',
+            'sec-fetch-mode': 'navigate',
+            'sec-fetch-site': 'none',
+            'sec-fetch-user': '?1',
+            'upgrade-insecure-requests': '1',
+            'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36'
         }
+        
+        if not os.path.isfile(settings.TMDB_COOKIE_FILE_PATH.get_secret_value()):
+            return finded_movie(movie_name)
+        
+        async with aiofiles.open(settings.TMDB_COOKIE_FILE_PATH.get_secret_value(), mode='r') as f:
+            cookies_content = await f.read()
+        
+        COOKIES = orjson.loads(cookies_content)
         
         async with aiohttp.ClientSession() as session:
             
-            async with session.get(API_URL, headers=HEADERS) as response:
+            async with session.get(API_URL, headers=HEADERS, cookies=COOKIES) as response:
                 
                 if response.status != 200:
                     return await finded_movie(movie_name)
                 
-                data = await response.json()
+                soup = BeautifulSoup(await response.text(), 'html.parser')
                 
-                if data and data.get('results', None):
-                    
-                    results = data.get('results', None)
-                                        
-                    for result in results:
-                        
-                        title: str = result.get('title', None)
+                all_movies = soup.find_all(
+                    'div', 
+                    _class='comp:media-card w-full bg-white border border-light-grey hover:border-gray-300 rounded-lg shadow-sm overflow-hidden tight'
+                )
+                
+                if all_movies:
+                          
+                    for movie in all_movies:
+
+                        title = movie.find('h2', _class='font-semibold text-base/6 m-0 whitespace-normal')
+                        title: str = movie.find('span').text() if title else None
                         
                         if title and clean_string(title) == clean_string(movie_name):
-                            year = result.get('release_date', None)
-                            if year:
-                                year = year.split('-')[0]
                             
-                            discription = result.get('overview', None)
+                            discription = movie.find('div', _class='mt-4 **:m-0')
+                            discription = discription.find('p').text() if discription else None
+                            discription = clean_string(discription) if discription else None
                             
                             if discription:
                                 async with get_db_session() as session:
                                     statement = select(MovieInfoModel).where(
                                         MovieInfoModel.name == movie_name, 
-                                        MovieInfoModel.year == year,
                                         MovieInfoModel.discription == discription
                                     )
                                     
@@ -64,17 +87,15 @@ async def get_movie_info(movie_name: str) -> str:
                                     
                                         movie = MovieInfoModel(
                                             name=movie_name,
-                                            year=year,
                                             discription=discription,
                                         )
                                     
-                                        await session.add(movie)
+                                        session.add(movie)
                                         await session.commit()
                                                         
                             return await finded_movie(
                                 name=movie_name,
-                                year=year,
-                                discription=result.get('overview', None),
+                                discription=discription,
                             )
                     
                     else:
