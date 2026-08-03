@@ -160,11 +160,16 @@ cython_debug/
 #.idea/
 
 
-# database file
+# Database files
 database.db
 
-# log file
+# Log files
 log.txt
+log.log
 
-# session file
+# Session files
 *.session
+*.session-journal
+
+# Cookie dir
+cookies/
