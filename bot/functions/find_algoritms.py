@@ -77,7 +77,7 @@ async def find_movie_info_with_name(
                 return FindMovieResponse(MOVIE_NAME=movie_name, TEXT_RESPONSE=await get_movie_info(movie_name=movie_name), BUTTONS=buttons)
             
             movie_model = MovieInfoModel(name=movie_name, discription=movie_info)
-            await session.add(movie_model)
+            session.add(movie_model)
             await session.commit()
             
             return FindMovieResponse(
@@ -93,8 +93,16 @@ async def find_movie_info_with_name(
             )
     
     except Exception as e:
-        print(e)
-        return FindMovieResponse()
+        print('error in find movie info with name:', e.__repr__())
+        return FindMovieResponse(
+            MOVIE_NAME=movie_name,
+            TEXT_RESPONSE=await finded_movie(
+                name=movie_name,
+                probability_about_mode=probability_about_mode,
+                probability_media_mode=probability_media_mode,
+                suggestion_mode=suggestion_mode
+            ),
+        )
 
 
 async def find_movie_with_about(text: str, words_more_limit: Optional[bool] = False) -> FindMovieResponse:
