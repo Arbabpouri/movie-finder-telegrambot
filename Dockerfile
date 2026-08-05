@@ -28,11 +28,10 @@ RUN mkdir -p "$SESSION_PATH" && chown -R app:app "$SESSION_PATH"
 
 COPY --from=builder --chown=app:app /app /app/
 
-ENV I18N_PATH=/app/locales
 ENV PATH="/app/.venv/bin:$PATH"
 ENV PYTHONPATH="/app"
 
-EXPOSE 8000
 USER app
 
-CMD ["uv run bot/main.py"]
+RUN cd bot
+CMD ["uv", "run", "main.py"]
