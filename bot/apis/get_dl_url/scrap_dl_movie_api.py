@@ -15,5 +15,5 @@ async def check_dl_urls(movie_name: str) -> str | None:
             return str(check.url)
     
     except Exception as e:
-        print('error in check_dl_urls:', e)
+        print('error in check_dl_urls:', e.__repr__())
         return None
