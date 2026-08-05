@@ -28,7 +28,6 @@ async def get_db_session():
         try:
             yield session
         except Exception as e:
-            print('error in db session :', e)
             await session.rollback()
             raise
 
