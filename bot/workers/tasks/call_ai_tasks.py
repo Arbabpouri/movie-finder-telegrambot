@@ -70,15 +70,17 @@ async def get_media_for_find_task(ctx, msg_id: int, sender_id: int, chat_id: int
         message = await client.get_messages(chat_id, ids=msg_id)
         media = await client.download_media(message, file=settings.MEDIA_PATH.get_secret_value())
         find = await find_movie_with_media(media=media)
+        print(find)
         
         async with get_db_session() as session:
             
             stmt = select(UserModel).where(UserModel.user_id == sender_id)
-            result = await session.execute(stmt)
-            user = result.scalar_one_or_none()
-                    
-            user.last_use = time() + 10
-            await session.commit()
+            user = await session.scalar(stmt)
+            
+            if user:
+
+                user.last_use = time() + 10
+                await session.commit()
         
         await client.send_message(
             chat_id,
