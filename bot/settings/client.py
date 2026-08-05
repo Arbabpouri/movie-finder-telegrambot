@@ -4,35 +4,9 @@ from telethon import TelegramClient
 from settings.config import settings
 
 
-class CustomTelegramClient(TelegramClient):
-    
-    def __init__(self, *args, **kwargs) -> None:
-        super().__init__(*args, **kwargs)
-        self._bot_info = None
-    
-    @property
-    def bot_info(self):
+def get_client(session_name: Optional[str] = settings.SESSION_NAME.get_secret_value()) -> TelegramClient:
         
-        if self._bot_info is None:
-            loop = asyncio.get_event_loop()
-            self._bot_info = loop.run_until_complete(self.get_me(input_peer=True))
-        
-        return self._bot_info
-    
-    def start(self, *args, **kwargs):
-        
-        client = super().start(*args, **kwargs)
-
-        if client.is_connected():
-            loop = asyncio.get_event_loop()
-            self._bot_info = loop.run_until_complete(client.get_me(input_peer=True))
-
-        return self
-
-
-def get_client(session_name: Optional[str] = settings.SESSION_NAME.get_secret_value()) -> CustomTelegramClient:
-        
-    client = CustomTelegramClient(
+    client = TelegramClient(
         session=f"{settings.SESSION_PATH.get_secret_value()}/{session_name}",
         api_id=settings.API_ID,
         api_hash=settings.API_HASH.get_secret_value()
@@ -41,3 +15,10 @@ def get_client(session_name: Optional[str] = settings.SESSION_NAME.get_secret_va
     return client
 
 client = get_client()
+_bot_info = None
+
+async def bot_info(bot_client: Optional[TelegramClient] = client):
+    global _bot_info
+    if _bot_info is None:
+        _bot_info = await bot_client.get_me()
+    return _bot_info
