@@ -39,7 +39,7 @@ async def get_movie_info(movie_name: str) -> str:
         }
         
         if not os.path.isfile(settings.TMDB_COOKIE_FILE_PATH.get_secret_value()):
-            return finded_movie(movie_name)
+            return await finded_movie(movie_name)
         
         async with aiofiles.open(settings.TMDB_COOKIE_FILE_PATH.get_secret_value(), mode='r') as f:
             cookies_content = await f.read()
