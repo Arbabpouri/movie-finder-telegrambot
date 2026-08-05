@@ -3,7 +3,7 @@ from typing import Iterable, Optional
 from models.channel_model import ChannelModel
 from models.user_model import UserModel
 from settings.config import settings
-from settings.client import client
+from settings.client import client, bot_info
 
 # region functions
 
@@ -40,8 +40,9 @@ async def finded_movie(
         t = await translate_to(discription)
         
         text += f"\n**📜 توضیحات : **{t if t else discription}\n\n"
-        
-    text += f"@{client.bot_info.username}"
+    
+    bot_information = await bot_info()
+    text += f"@{bot_information.username}"
         
     return text
 
