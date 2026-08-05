@@ -39,7 +39,7 @@ async def find_movie_info_with_name(
     probability_about_mode: Optional[bool] = False,
     probability_media_mode: Optional[bool] = False,
     suggestion_mode: Optional[bool] = False
-    ) -> FindMovieResponse:
+) -> FindMovieResponse:
     try:
         
         movie_download_urls = await check_dl_urls(movie_name=movie_name)
@@ -52,8 +52,7 @@ async def find_movie_info_with_name(
         async with get_db_session() as session:
             
             statement = select(MovieInfoModel).where(MovieInfoModel.name == movie_name)
-            result = await session.execute(statement)
-            movie = result.scalar_one_or_none()
+            movie = await session.scalar(statement)
 
             if movie:
                 return FindMovieResponse(
@@ -192,8 +191,7 @@ async def find_movie_with_media(media: str) -> FindMovieResponse:
             else:
                 return await find_movie_info_with_name(movie_name=movie_name)
 
-        else:
-            return FindMovieResponse(MOVIE_NAME=movie_name)
+        return FindMovieResponse()  # None
         
     except Exception as e:
         print(e)
