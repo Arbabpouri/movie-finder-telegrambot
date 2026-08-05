@@ -1,4 +1,5 @@
 import os
+from telethon import TelegramClient
 from time import time
 from sqlalchemy import select
 from telethon.types import PeerChannel, MessageMediaDocument
@@ -6,7 +7,6 @@ from buttons.inline_buttons import InlineButtons
 from functions.step_functions import Parts, set_step, delete_step
 from functions.find_algoritms import find_movie_with_media, find_movie_with_caption_hashtag, FindMovieResponse
 from apis.downloaders.instagram import InstagramV1
-from settings.client import CustomTelegramClient
 from settings.strings import MEDIA_NOT_FOUND, PLEASE_WAIT, LARGE_SIZE
 from settings.database import get_db_session
 from models.movie_model import MovieModel, MovieInfoModel
@@ -20,7 +20,7 @@ async def download_from_instagram_and_check_task(ctx, url: str, sender_id: int, 
         
         set_step(sender_id, Parts.FIND_MOVIE_GPT)
         
-        client: CustomTelegramClient = ctx.get('client', None)
+        client: TelegramClient = ctx.get('client', None)
         if not client:
             return
         
@@ -98,7 +98,7 @@ async def check_agien_movie_task(ctx, sender_id: int, chat_id: int, msg_id: int,
     try:
         set_step(sender_id, Parts.FIND_MOVIE)
         
-        client: CustomTelegramClient = ctx.get('client', None)
+        client: TelegramClient = ctx.get('client', None)
         if not client:
             return
         
