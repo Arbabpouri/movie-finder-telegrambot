@@ -101,8 +101,8 @@ class _Settings(BaseSettings):
     
     # region validators
     
-    @field_validator('TDMB_COOKIE_FILE_PATH')
-    def validate_tmdb_cookie_file_path(cls, v: SecretStr) -> SecretStr | None:
+    @field_validator('TMDB_COOKIE_FILE_PATH')
+    def validate_tmdb_cookie_file_path(cls, v: SecretStr | None) -> SecretStr | None:
         
         if v is not None:
             if not os.path.isfile(v.get_secret_value()):
