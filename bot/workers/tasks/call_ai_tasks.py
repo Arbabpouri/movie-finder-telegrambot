@@ -60,14 +60,15 @@ async def get_media_for_find_task(ctx, msg_id: int, sender_id: int, chat_id: int
         client: CustomTelegramClient = ctx.get('client', None)
         if not client:
             return
-        
+
+        wait_msg = await client.send_message(chat_id, PLEASE_WAIT, reply_to=msg_id)
+
         set_step(sender_id, Parts.FIND_MOVIE)
-        wait_msg = None
         media = None
         find = None
         
         message = await client.get_messages(chat_id, ids=msg_id)
-        media = await client.download_media(message, file=settings.MEDIA_PATH)
+        media = await client.download_media(message, file=settings.MEDIA_PATH.get_secret_value())
         find = await find_movie_with_media(media=media)
         
         async with get_db_session() as session:
