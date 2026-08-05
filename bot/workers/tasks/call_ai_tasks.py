@@ -85,7 +85,8 @@ async def get_media_for_find_task(ctx, msg_id: int, sender_id: int, chat_id: int
             find.TEXT_RESPONSE if find.TEXT_RESPONSE else MOVIE_NOT_FOUND,
             link_preview=False, 
             parse_mode='markdown', 
-            buttons=find.BUTTONS
+            buttons=find.BUTTONS,
+            reply_to=msg_id
         )
         
         
