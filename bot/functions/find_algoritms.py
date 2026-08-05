@@ -161,7 +161,7 @@ async def find_movie_with_media(media: str) -> FindMovieResponse:
         is_photo = True if media.endswith(('png', 'jpg')) else False
         
         if is_photo:
-            movie_name = await gemini_find_movie(file_path=media, text=prompts.GEMINI_PROMPT_FIND_MOVIE_WITH_PHOTO)
+            movie_name = await gemini_find_movie(file_path=media, text=settings.GEMINI_PROMPT_FIND_MOVIE_WITH_PHOTO)
         
         else:
             speed_up_media = await video_speed_up(video_in_path=media)
@@ -169,7 +169,7 @@ async def find_movie_with_media(media: str) -> FindMovieResponse:
             if not speed_up_media:
                 return FindMovieResponse()
         
-            movie_name = await gemini_find_movie(file_path=speed_up_media, text=prompts.GEMINI_PROMPT_FIND_MOVIE_WITH_VIDEO)
+            movie_name = await gemini_find_movie(file_path=speed_up_media, text=settings.GEMINI_PROMPT_FIND_MOVIE_WITH_VIDEO)
         
         if movie_name:
             
