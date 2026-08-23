@@ -8,8 +8,8 @@ ENV UV_COMPILE_BYTE_CODE=1
 ENV UV_LINK_MODE=copy
 ENV UV_SYSTEM_PYTHON=0
 
-RUN --mount=type=cache,target=/root/.chache/uv \
-    --mount=type=bin,source=uv.lock,target=uv.lock \
+RUN --mount=type=cache,target=/root/.cache/uv \
+    --mount=type=bind,source=uv.lock,target=uv.lock \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
     uv sync --locked --no-install-project --no-editable
 
@@ -24,6 +24,7 @@ RUN groupadd -r app && useradd -r -g app -m -d /home/app app
 
 WORKDIR /app
 
+ENV SESSION_PATH=/app/sessions
 RUN mkdir -p "$SESSION_PATH" && chown -R app:app "$SESSION_PATH"
 
 COPY --from=builder --chown=app:app /app /app/
@@ -33,5 +34,4 @@ ENV PYTHONPATH="/app"
 
 USER app
 
-RUN cd bot
 CMD ["uv", "run", "main.py"]
