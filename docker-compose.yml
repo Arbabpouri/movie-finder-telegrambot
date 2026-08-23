@@ -93,29 +93,29 @@ services:
       args:
         - WORKER_SESSION_NAME=worker_2
 
-  worker3:
-    <<: *worker
-    container_name: movie-finder-worker-3
-    build:
-      context: .
-      args:
-        - WORKER_SESSION_NAME=worker_3
+  # worker3:
+  #   <<: *worker
+  #   container_name: movie-finder-worker-3
+  #   build:
+  #     context: .
+  #     args:
+  #       - WORKER_SESSION_NAME=worker_3
 
-  worker4:
-    <<: *worker
-    container_name: movie-finder-worker-4
-    build:
-      context: .
-      args:
-        - WORKER_SESSION_NAME=worker_4
+  # worker4:
+  #   <<: *worker
+  #   container_name: movie-finder-worker-4
+  #   build:
+  #     context: .
+  #     args:
+  #       - WORKER_SESSION_NAME=worker_4
 
-  worker5:
-    <<: *worker
-    container_name: movie-finder-worker-5
-    build:
-      context: .
-      args:
-        - WORKER_SESSION_NAME=worker_5
+  # worker5:
+  #   <<: *worker
+  #   container_name: movie-finder-worker-5
+  #   build:
+  #     context: .
+  #     args:
+  #       - WORKER_SESSION_NAME=worker_5
 
 volumes:
   postgres_data:
