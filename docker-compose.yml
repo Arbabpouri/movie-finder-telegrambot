@@ -21,15 +21,13 @@ services:
 
   redis:
     image: redis:7-alpine
-    container_name: moive-finder-redis
+    container_name: movie-finder-redis
     restart: always
     env_file:
       - .env
     volumes:
       - redis_data:/data
-    # command: >
-    #   redis-server
-    #   --requirepass ${REDIS_PASSWORD}
+    command: redis-server --requirepass ${REDIS_PASSWORD}
     healthcheck:
       test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
       interval: 5s
@@ -44,11 +42,12 @@ services:
         condition: service_healthy
     env_file:
       - .env
-    command: ["cd bot && uv run alembic upgrade head"]
+    command: uv run alembic upgrade head
+    working_dir: /app/bot
 
   bot:
     build: .
-    container_name: movid-finder-bot
+    container_name: movie-finder-bot
     restart: always
     depends_on:
       postgres:
@@ -61,8 +60,9 @@ services:
       - ${MEDIA_PATH}:/app/medias
     ports:
       - "8000:8000"
-    command: ["cd bot && uv run main.py"]
-  
+    working_dir: /app/bot
+    command: uv run main.py
+
   x-worker: &worker
     build:
       context: .
@@ -74,7 +74,8 @@ services:
         condition: service_healthy
     env_file:
       - .env
-    command: ["cd bot && uv run workers/entrypoint.py"]
+    working_dir: /app/bot
+    command: uv run workers/entrypoint.py
 
   worker1:
     <<: *worker
