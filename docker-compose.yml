@@ -75,7 +75,7 @@ services:
     env_file:
       - .env
     working_dir: /app/bot
-    command: ["uv", "run", "workers/entrypoint.py"]
+    command: ["uv", "run", "worker.py"]
 
   worker1:
     <<: *worker
