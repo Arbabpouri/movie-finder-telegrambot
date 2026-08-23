@@ -1,5 +1,3 @@
-version: "3.9"
-
 services:
   postgres:
     image: postgres:16-alpine
@@ -42,10 +40,13 @@ services:
         condition: service_healthy
     env_file:
       - .env
+    environment:
+      SESSION_PATH: ${SESSION_PATH:-./sessions/}
     working_dir: /app/bot
     command: ["uv", "run", "alembic", "upgrade", "head"]
     volumes:
       - ${MEDIA_PATH}:/app/medias
+      - ${SESSION_PATH:-./sessions/}:/app/bot/sessions
 
   bot:
     build: .
@@ -58,16 +59,19 @@ services:
         condition: service_healthy
     env_file:
       - .env
+    environment:
+      SESSION_PATH: ${SESSION_PATH:-./sessions/}
     volumes:
       - ${MEDIA_PATH}:/app/medias
-      - ./sessions:/app/bot/sessions
+      - ${SESSION_PATH:-./sessions/}:/app/bot/sessions
     ports:
       - "8000:8000"
     working_dir: /app/bot
     command: ["uv", "run", "main.py"]
 
-  x-worker: &worker
+  worker1:
     build: .
+    container_name: movie-finder-worker-1
     restart: always
     depends_on:
       postgres:
@@ -76,28 +80,34 @@ services:
         condition: service_healthy
     env_file:
       - .env
-    volumes:
-      - ./sessions:/app/bot/sessions
-      - ${MEDIA_PATH}:/app/medias
-    working_dir: /app/bot
-    command: ["sh", "-c", "sleep ${WORKER_DELAY:-0} && uv run worker.py"]
-
-  worker1:
-    <<: *worker
-    container_name: movie-finder-worker-1
     environment:
       WORKER_SESSION_NAME: worker_1
-      WORKER_DELAY: 0
+      SESSION_PATH: ${SESSION_PATH:-./sessions/}
+    volumes:
+      - ${SESSION_PATH:-./sessions/}:/app/bot/sessions
+      - ${MEDIA_PATH}:/app/medias
+    working_dir: /app/bot
+    command: ["uv", "run", "worker.py"]
 
   worker2:
-    <<: *worker
+    build: .
     container_name: movie-finder-worker-2
+    restart: always
     depends_on:
-      worker1:
-        condition: service_started
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    env_file:
+      - .env
     environment:
       WORKER_SESSION_NAME: worker_2
-      WORKER_DELAY: 10
+      SESSION_PATH: ${SESSION_PATH:-./sessions/}
+    volumes:
+      - ${SESSION_PATH:-./sessions/}:/app/bot/sessions
+      - ${MEDIA_PATH}:/app/medias
+    working_dir: /app/bot
+    command: ["uv", "run", "worker.py"]
 
 volumes:
   postgres_data:
