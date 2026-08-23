@@ -58,7 +58,7 @@ services:
     env_file:
       - .env
     volumes:
-      - ${IMAGES_PATH}:/app/images
+      - ${MEDIA_PATH}:/app/medias
     ports:
       - "8000:8000"
     command: ["cd bot && uv run main.py"]
