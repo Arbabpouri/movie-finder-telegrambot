@@ -2,14 +2,29 @@ name: Deploy
 
 on:
   push:
-    branches: [ main ]
+    branches:
+      - main
+
   workflow_dispatch:
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     environment: production
+
     steps:
+      - name: Check secrets
+        env:
+          HOST: ${{ secrets.HOST }}
+          PORT: ${{ secrets.PORT }}
+          USER: ${{ secrets.USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+        run: |
+          echo "HOST length: ${#HOST}"
+          echo "PORT length: ${#PORT}"
+          echo "USER length: ${#USER}"
+          echo "SSH_KEY length: ${#SSH_KEY}"
+
       - name: Deploy to server
         uses: appleboy/ssh-action@v1.1.0
         with:
