@@ -64,8 +64,7 @@ services:
     command: ["uv", "run", "main.py"]
 
   x-worker: &worker
-    build:
-      context: .
+    build: .
     restart: always
     depends_on:
       postgres:
@@ -74,48 +73,57 @@ services:
         condition: service_healthy
     env_file:
       - .env
+    volumes:
+      - ./sessions:/app/bot/sessions
     working_dir: /app/bot
-    command: ["uv", "run", "worker.py"]
+    command: ["sh", "-c", "sleep ${WORKER_DELAY:-0} && uv run worker.py"]
 
   worker1:
     <<: *worker
     container_name: movie-finder-worker-1
-    build:
-      context: .
-      args:
-        - WORKER_SESSION_NAME=worker_1
+    environment:
+      WORKER_SESSION_NAME: worker_1
+      WORKER_DELAY: 0
 
   worker2:
     <<: *worker
     container_name: movie-finder-worker-2
-    build:
-      context: .
-      args:
-        - WORKER_SESSION_NAME=worker_2
+    depends_on:
+      worker1:
+        condition: service_started
+    environment:
+      WORKER_SESSION_NAME: worker_2
+      WORKER_DELAY: 10
 
   # worker3:
   #   <<: *worker
   #   container_name: movie-finder-worker-3
-  #   build:
-  #     context: .
-  #     args:
-  #       - WORKER_SESSION_NAME=worker_3
+  #   depends_on:
+  #     worker2:
+  #       condition: service_started
+  #   environment:
+  #     WORKER_SESSION_NAME: worker_3
+  #     WORKER_DELAY: 20
 
   # worker4:
   #   <<: *worker
   #   container_name: movie-finder-worker-4
-  #   build:
-  #     context: .
-  #     args:
-  #       - WORKER_SESSION_NAME=worker_4
+  #   depends_on:
+  #     worker3:
+  #       condition: service_started
+  #   environment:
+  #     WORKER_SESSION_NAME: worker_4
+  #     WORKER_DELAY: 30
 
   # worker5:
   #   <<: *worker
   #   container_name: movie-finder-worker-5
-  #   build:
-  #     context: .
-  #     args:
-  #       - WORKER_SESSION_NAME=worker_5
+  #   depends_on:
+  #     worker4:
+  #       condition: service_started
+  #   environment:
+  #     WORKER_SESSION_NAME: worker_5
+  #     WORKER_DELAY: 40
 
 volumes:
   postgres_data:
