@@ -27,7 +27,7 @@ services:
       - .env
     volumes:
       - redis_data:/data
-    command: redis-server --requirepass ${REDIS_PASSWORD}
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}"]
     healthcheck:
       test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
       interval: 5s
@@ -42,8 +42,8 @@ services:
         condition: service_healthy
     env_file:
       - .env
-    command: uv run alembic upgrade head
     working_dir: /app/bot
+    command: ["uv", "run", "alembic", "upgrade", "head"]
 
   bot:
     build: .
@@ -61,7 +61,7 @@ services:
     ports:
       - "8000:8000"
     working_dir: /app/bot
-    command: uv run main.py
+    command: ["uv", "run", "main.py"]
 
   x-worker: &worker
     build:
@@ -75,7 +75,7 @@ services:
     env_file:
       - .env
     working_dir: /app/bot
-    command: uv run workers/entrypoint.py
+    command: ["uv", "run", "workers/entrypoint.py"]
 
   worker1:
     <<: *worker

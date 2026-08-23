@@ -7,6 +7,7 @@ WORKDIR /app
 ENV UV_COMPILE_BYTE_CODE=1
 ENV UV_LINK_MODE=copy
 ENV UV_SYSTEM_PYTHON=0
+ENV PATH="/app/.venv/bin:/bin:${PATH}"
 
 RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=uv.lock,target=uv.lock \
@@ -25,12 +26,13 @@ RUN groupadd -r app && useradd -r -g app -m -d /home/app app
 WORKDIR /app
 
 ENV SESSION_PATH=/app/sessions
+ENV PATH="/app/.venv/bin:/usr/local/bin:/usr/bin:/bin:${PATH}"
+
 RUN mkdir -p "$SESSION_PATH" && chown -R app:app "$SESSION_PATH"
 
+COPY --from=builder /usr/local/bin/uv /usr/local/bin/uv
+COPY --from=builder /usr/local/bin/uvx /usr/local/bin/uvx
 COPY --from=builder --chown=app:app /app /app/
-
-ENV PATH="/app/.venv/bin:$PATH"
-ENV PYTHONPATH="/app"
 
 USER app
 
