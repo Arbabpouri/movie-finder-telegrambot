@@ -16,7 +16,7 @@ async def ai_chat_find_movie_task(ctx, text: str, sender_id: int, chat_id: int) 
     
     try:
         
-        client: CustomTelegramClient = ctx.get('client', None)
+        client: TelegramClient = ctx.get('client', None)
         wait_msg = await client.send_message(chat_id, PLEASE_WAIT)
         if not client:
             return
