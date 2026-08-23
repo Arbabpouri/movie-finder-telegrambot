@@ -45,7 +45,7 @@ services:
     working_dir: /app/bot
     command: ["uv", "run", "alembic", "upgrade", "head"]
     volumes:
-      - ${MEDIA_PATH}:/app/medias
+      - ${MEDIA_PATH}:/app/bot/medias
       - ${SESSION_PATH:-./sessions/}:/app/bot/sessions
 
   bot:
@@ -62,7 +62,7 @@ services:
     environment:
       SESSION_PATH: ${SESSION_PATH:-./sessions/}
     volumes:
-      - ${MEDIA_PATH}:/app/medias
+      - ${MEDIA_PATH}:/app/bot/medias
       - ${SESSION_PATH:-./sessions/}:/app/bot/sessions
     ports:
       - "8000:8000"
@@ -85,7 +85,7 @@ services:
       SESSION_PATH: ${SESSION_PATH:-./sessions/}
     volumes:
       - ${SESSION_PATH:-./sessions/}:/app/bot/sessions
-      - ${MEDIA_PATH}:/app/medias
+      - ${MEDIA_PATH}:/app/bot/medias
     working_dir: /app/bot
     command: ["uv", "run", "worker.py"]
 
@@ -105,7 +105,7 @@ services:
       SESSION_PATH: ${SESSION_PATH:-./sessions/}
     volumes:
       - ${SESSION_PATH:-./sessions/}:/app/bot/sessions
-      - ${MEDIA_PATH}:/app/medias
+      - ${MEDIA_PATH}:/app/bot/medias
     working_dir: /app/bot
     command: ["uv", "run", "worker.py"]
 
