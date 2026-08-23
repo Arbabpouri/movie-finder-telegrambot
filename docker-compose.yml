@@ -44,6 +44,8 @@ services:
       - .env
     working_dir: /app/bot
     command: ["uv", "run", "alembic", "upgrade", "head"]
+    volumes:
+      - ${MEDIA_PATH}:/app/medias
 
   bot:
     build: .
@@ -58,6 +60,7 @@ services:
       - .env
     volumes:
       - ${MEDIA_PATH}:/app/medias
+      - ./sessions:/app/bot/sessions
     ports:
       - "8000:8000"
     working_dir: /app/bot
@@ -75,6 +78,7 @@ services:
       - .env
     volumes:
       - ./sessions:/app/bot/sessions
+      - ${MEDIA_PATH}:/app/medias
     working_dir: /app/bot
     command: ["sh", "-c", "sleep ${WORKER_DELAY:-0} && uv run worker.py"]
 
@@ -94,36 +98,6 @@ services:
     environment:
       WORKER_SESSION_NAME: worker_2
       WORKER_DELAY: 10
-
-  # worker3:
-  #   <<: *worker
-  #   container_name: movie-finder-worker-3
-  #   depends_on:
-  #     worker2:
-  #       condition: service_started
-  #   environment:
-  #     WORKER_SESSION_NAME: worker_3
-  #     WORKER_DELAY: 20
-
-  # worker4:
-  #   <<: *worker
-  #   container_name: movie-finder-worker-4
-  #   depends_on:
-  #     worker3:
-  #       condition: service_started
-  #   environment:
-  #     WORKER_SESSION_NAME: worker_4
-  #     WORKER_DELAY: 30
-
-  # worker5:
-  #   <<: *worker
-  #   container_name: movie-finder-worker-5
-  #   depends_on:
-  #     worker4:
-  #       condition: service_started
-  #   environment:
-  #     WORKER_SESSION_NAME: worker_5
-  #     WORKER_DELAY: 40
 
 volumes:
   postgres_data:
