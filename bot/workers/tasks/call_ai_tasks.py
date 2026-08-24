@@ -40,6 +40,7 @@ async def ai_chat_find_movie_task(ctx, text: str, sender_id: int, chat_id: int) 
 
             logger.info(f"[ai_chat] Searching movie...")
             find = await find_movie_with_about(text=text, words_more_limit=True if len(text.split(" ")) > settings.GEMINI_WORDS_LIMIT_NUM else False)
+            logger.info(f"[ai_chat] Movie search completed. Response: {find.TEXT_RESPONSE[:30] if find.TEXT_RESPONSE else 'No response'}")
             
             await client.send_message(
                 chat_id, 
