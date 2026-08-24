@@ -23,6 +23,8 @@ async def download_from_instagram_and_check_task(ctx, url: str, sender_id: int, 
     try:
         
         set_step(sender_id, Parts.FIND_MOVIE_GPT)
+        media = None
+        wait_msg = None
         
         client: TelegramClient = ctx.get('client', None)
         if not client:
