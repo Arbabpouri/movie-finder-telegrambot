@@ -130,7 +130,7 @@ class InstagramV1:
         self.shortcode = self.url.split('/')[-2]
         self.__API_URL__ = f"https://api.one-api.ir/instagram/v1/post/?shortcode={self.shortcode}"
         self.__HEADERS__ = {
-            "one-api-token": settings.INSTAGRAMV1_API_KEY
+            "one-api-token": settings.INSTAGRAMV1_API_KEY.get_secret_value()
         }
         self.___DOWNLOAD_HEADERS__ = {
         }
