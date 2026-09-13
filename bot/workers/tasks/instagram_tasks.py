@@ -85,7 +85,7 @@ async def download_from_instagram_and_check_task(ctx, url: str, sender_id: int, 
                     if info:
                         obj.movie_info = info
                 
-                await session.add(obj)
+                session.add(obj)
                 if user:
                     user.last_use = time() + 10
                 await session.commit()
